@@ -24,9 +24,9 @@ export function Schemes({ user }: { user: User }) {
       ) : !data ? (
         <Loading />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="swipe items-stretch md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:px-0">
           {data.filter(matches).map((s) => (
-            <article key={s.id} className="card flex flex-col gap-3">
+            <article key={s.id} className="card flex w-[88%] flex-col gap-3 sm:w-[60%] md:w-auto">
               <div>
                 <span className="rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-700">
                   {s.level === "central" ? t("schemes.central") : (s.state ?? t("schemes.state"))}

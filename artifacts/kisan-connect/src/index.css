@@ -1,49 +1,119 @@
 @import "tailwindcss";
 
+/* Side-by-side layouts: wide screens, and phones held sideways. */
+@custom-variant side {
+  @media (min-width: 1024px), ((orientation: landscape) and (max-height: 600px)) {
+    @slot;
+  }
+}
+
+/* Very little height: a phone held sideways. */
+@custom-variant short {
+  @media (orientation: landscape) and (max-height: 520px) {
+    @slot;
+  }
+}
+
+/* A small upright phone. */
+@custom-variant tight {
+  @media (orientation: portrait) and (max-height: 700px) {
+    @slot;
+  }
+}
+
 @theme {
-  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
-  --font-display: "Baloo 2", "Baloo Tamma 2", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif;
-  --color-leaf-50: #f1f8ec;
-  --color-leaf-100: #dfefd4;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
+  --color-leaf-50: #eef6ea;
+  --color-leaf-100: #dcedd2;
   --color-leaf-500: #4f9a36;
   --color-leaf-600: #3b7d27;
   --color-leaf-700: #2f6321;
   --color-leaf-900: #193512;
-  --color-soil: #fbf8f1;
+  --color-soil: #f2f4f1;
   --color-sun: #f2b53a;
+  --color-field: #10291a;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  @apply bg-soil text-stone-800 antialiased;
+  @apply bg-soil text-stone-900 antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-x: none;
+}
+
+/* Tight headline spacing suits Latin letters only, never Devanagari or Kannada. */
+:lang(en) .font-display {
+  letter-spacing: -0.022em;
 }
 
 /* In the components layer so that utility classes can override these. */
 @layer components {
+  /* Frosted material for bars, menus and floating controls. */
+  .glass {
+    @apply border border-white/60 bg-white/75 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150;
+  }
+
   .card {
-    @apply rounded-2xl border border-stone-200 bg-white p-5 shadow-sm;
+    @apply rounded-[1.4rem] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_28px_-18px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.04];
   }
 
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-leaf-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-leaf-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 rounded-full bg-leaf-600 px-5 py-2 text-sm font-semibold text-white transition duration-150 hover:bg-leaf-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45;
   }
 
   .btn-soft {
-    @apply bg-leaf-50 text-leaf-700 hover:bg-leaf-100;
+    @apply bg-leaf-600/10 text-leaf-700 hover:bg-leaf-600/15;
   }
 
   .btn-sun {
-    @apply bg-sun text-leaf-900 shadow-md hover:bg-amber-300;
+    @apply bg-sun text-leaf-900 hover:bg-amber-300;
   }
 
+  /* 16px text stops iPhones zooming in when a field is tapped. */
   .field {
-    @apply w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-leaf-500 focus:ring-2 focus:ring-leaf-100;
+    @apply min-h-12 w-full rounded-2xl border border-transparent bg-black/[0.05] px-4 py-2.5 text-base outline-none transition focus:border-leaf-500 focus:bg-white focus:ring-4 focus:ring-leaf-500/15;
+  }
+
+  .card .field {
+    @apply bg-black/[0.045];
   }
 
   .chip {
-    @apply cursor-pointer whitespace-nowrap rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-sm transition hover:border-leaf-500;
+    @apply min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium ring-1 ring-black/[0.07] transition active:scale-95;
   }
 
   .chip-on {
-    @apply border-leaf-600 bg-leaf-600 text-white;
+    @apply bg-leaf-600 text-white ring-leaf-600;
+  }
+
+  /* A row that is swiped left and right, running to the screen edges. */
+  .swipe {
+    @apply -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:scroll-px-6 sm:px-6;
+  }
+
+  .swipe > * {
+    @apply shrink-0 snap-start;
+  }
+}
+
+.swipe,
+.no-bar {
+  scrollbar-width: none;
+}
+
+.swipe::-webkit-scrollbar,
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

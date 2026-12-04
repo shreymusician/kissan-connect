@@ -33,7 +33,7 @@ function hasWebGL() {
   }
 }
 
-export function FarmStage({ step }: { step: number }) {
+export function FarmStage({ step, paused = false }: { step: number; paused?: boolean }) {
   const { t, lang } = useI18n();
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
@@ -63,11 +63,11 @@ export function FarmStage({ step }: { step: number }) {
   );
 
   return (
-    <div ref={ref} role="img" aria-label={t("scene.label")} className="h-full w-full overflow-hidden">
+    <div ref={ref} role="img" aria-label={t("scene.label")} className="relative h-full w-full overflow-hidden">
       {supported ? (
         <Safe>
           <Suspense fallback={<Still />}>
-            <FarmScene step={step} text={text} animate={!reduced} running={visible} />
+            <FarmScene step={step} text={text} animate={!reduced} running={visible && !paused} />
           </Suspense>
         </Safe>
       ) : (

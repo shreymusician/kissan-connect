@@ -62,7 +62,27 @@ export function Prices({ user }: { user: User }) {
       ) : !shown.length ? (
         <p className="py-8 text-center text-stone-500">{t("prices.none")}</p>
       ) : (
-        <div className="card mt-3 overflow-x-auto p-0">
+        <>
+        {/* Phones: columns of four, swiped left and right. */}
+        <ul className="swipe mt-3 grid grid-flow-col grid-rows-4 auto-cols-[88%] sm:auto-cols-[47%] md:hidden">
+          {shown.map((p) => (
+            <li key={p.id} className="flex snap-start items-center gap-2 rounded-2xl bg-white py-2.5 pl-1 pr-4 ring-1 ring-black/5">
+              <button onClick={() => follow(p.crop)} aria-pressed={user.crops.includes(p.crop)} aria-label={`${t("prices.follow")}: ${localName(p.crop, lang)}`} className="grid size-11 shrink-0 cursor-pointer place-items-center">
+                <Star className={`size-5 ${user.crops.includes(p.crop) ? "fill-sun text-sun" : "text-stone-300"}`} />
+              </button>
+              <span className="min-w-0 flex-1">
+                <strong className="block truncate">{localName(p.crop, lang)}</strong>
+                <span className="block truncate text-xs text-stone-500">{p.market}, {localName(p.state, lang)}</span>
+                <span className="block truncate text-xs text-stone-400">{rupees(p.minPrice)} – {rupees(p.maxPrice)}</span>
+              </span>
+              <span className="shrink-0 text-right">
+                <strong className="block text-lg">{rupees(p.modalPrice)}</strong>
+                <span className="text-xs text-stone-500">{p.trend ? `${TREND[p.trend]} ${t(`prices.${p.trend}`)}` : p.date}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="card mt-3 hidden overflow-x-auto p-0 md:block">
           <table className="w-full text-left text-sm">
             <thead className="bg-leaf-50">
               <tr>
@@ -93,6 +113,7 @@ export function Prices({ user }: { user: User }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
       {matches.length > shown.length && (
         <div className="mt-4 text-center">

@@ -109,7 +109,7 @@
   "landing.badge": "Made for Indian farmers",
   "landing.heroTitle": "Your whole farm update, in your hand",
   "landing.heroText": "Check crop prices, weather, schemes and farm advice from your phone, in English, Hindi or Kannada.",
-  "landing.scroll": "Scroll to see how it works",
+  "landing.scroll": "Swipe or use the arrows to see how it works",
   "landing.step1Title": "Know the mandi price before you sell",
   "landing.step1Text": "Pick your crops once. Their prices wait for you on your dashboard, so you can compare markets before loading the cart.",
   "landing.step2Title": "Plan work around the weather",
@@ -195,5 +195,15 @@
   "profile.save": "Save profile",
   "profile.done": "Profile saved",
   "nav.home": "Home",
-  "home.askCta": "Ask KisanMitra"
+  "home.askCta": "Ask KisanMitra",
+  "landing.navHome": "Overview",
+  "landing.navTour": "Tour",
+  "landing.navWhy": "Why",
+  "landing.navStart": "Start",
+  "landing.next": "Next",
+  "landing.prev": "Back",
+  "tab.home": "Home",
+  "tab.prices": "Prices",
+  "tab.ai": "Assistant",
+  "tab.community": "Community"
 }

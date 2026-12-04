@@ -27,7 +27,7 @@ export function Profile({ user }: { user: User }) {
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-3xl">
-      <PageTitle title={`🧑‍🌾 ${t("profile.title")}`} note={`+91 ${user.phone}`} />
+      <PageTitle title={t("profile.title")} note={`+91 ${user.phone}`} />
       <div className="card grid gap-4 sm:grid-cols-2">
         {input("name", "auth.name")}
         {input("village", "profile.village")}
@@ -52,7 +52,9 @@ export function Profile({ user }: { user: User }) {
         </div>
       </fieldset>
       {update.isError && <p role="alert" className="mt-3 text-sm text-red-700">{t("common.error")}</p>}
-      <button className="btn mt-4 w-full py-3 text-base sm:w-auto sm:px-10" disabled={update.isPending}>{t("profile.save")}</button>
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] mt-4 lg:static">
+        <button className="btn w-full text-base shadow-lg sm:w-auto sm:px-10 lg:shadow-none" disabled={update.isPending}>{t("profile.save")}</button>
+      </div>
     </form>
   );
 }

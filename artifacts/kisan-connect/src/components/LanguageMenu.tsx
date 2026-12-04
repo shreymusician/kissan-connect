@@ -10,11 +10,11 @@ export function LanguageMenu() {
   const update = useUpdateProfile();
   return (
     <Menu.Root>
-      <Menu.Trigger className="btn btn-soft" aria-label={t("nav.language")}>
-        <Globe className="size-4" /> {LANGUAGE_LABELS[lang]}
+      <Menu.Trigger className="btn btn-soft shrink-0 px-3.5" aria-label={t("nav.language")}>
+        <Globe className="size-4" /> <span className="max-[359px]:hidden">{LANGUAGE_LABELS[lang]}</span>
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className="z-[60] min-w-40 rounded-xl border border-stone-200 bg-white p-1 shadow-lg">
+        <Menu.Content align="end" sideOffset={6} className="glass z-[60] min-w-48 rounded-2xl bg-white/90 p-1.5">
           {LANGUAGES.map((code) => (
             <Menu.Item
               key={code}
@@ -23,7 +23,7 @@ export function LanguageMenu() {
                 // Remember the choice on the account too.
                 if (me.data) update.mutate({ language: code });
               }}
-              className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-leaf-50"
+              className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 text-[15px] outline-none data-[highlighted]:bg-leaf-600/10"
             >
               {LANGUAGE_LABELS[code]}
               {code === lang && <Check className="size-4 text-leaf-600" />}
@@ -37,7 +37,7 @@ export function LanguageMenu() {
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <span className={`font-display text-xl font-extrabold ${light ? "text-white" : "text-leaf-900"}`}>
+    <span className={`font-display whitespace-nowrap text-lg font-extrabold sm:text-xl ${light ? "text-white" : "text-leaf-900"}`}>
       🌾 Kisan<span className={light ? "text-sun" : "text-leaf-600"}>Connect</span>
     </span>
   );

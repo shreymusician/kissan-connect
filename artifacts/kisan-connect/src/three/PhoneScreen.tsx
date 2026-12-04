@@ -113,7 +113,7 @@ export function PhoneScreen({ step, text, animate }: { step: number; text: Scree
   useEffect(() => () => texture.dispose(), [texture]);
 
   const curve = useMemo(
-    () => new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.2, 1.45, 0.45), new THREE.Vector3(0.6, 2.05, 0.5), new THREE.Vector3(0.96, 1.7, 0.2)),
+    () => new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.12, 1.43, 0.36), new THREE.Vector3(0.5, 1.9, 0.42), new THREE.Vector3(0.9, 1.6, 0.14)),
     [],
   );
 
@@ -142,13 +142,13 @@ export function PhoneScreen({ step, text, animate }: { step: number; text: Scree
     const time = animate ? clock.elapsedTime : 0;
     pop.current = Math.min(1, pop.current + delta * 2.5);
     if (group.current) {
-      group.current.position.y = 1.55 + Math.sin(time * 1.4) * 0.035;
-      group.current.scale.setScalar(0.9 + 0.1 * (1 - Math.pow(1 - pop.current, 3)));
+      group.current.position.y = 1.34 + Math.sin(time * 1.4) * 0.025;
+      group.current.scale.setScalar(0.84 * (0.92 + 0.08 * (1 - Math.pow(1 - pop.current, 3))));
     }
     dots.current?.children.forEach((dot, i) => {
       const t = (time * 0.45 + i / 8) % 1;
       dot.position.copy(curve.getPoint(t));
-      dot.scale.setScalar(0.4 + Math.sin(t * Math.PI));
+      dot.scale.setScalar(0.25 + Math.sin(t * Math.PI) * 0.6);
     });
   });
 
@@ -162,7 +162,7 @@ export function PhoneScreen({ step, text, animate }: { step: number; text: Scree
           </mesh>
         ))}
       </group>
-      <group ref={group} position={[1.3, 1.55, 0.1]} rotation={[0, -0.24, 0]}>
+      <group ref={group} position={[1.22, 1.34, 0.05]} rotation={[0, -0.24, 0]}>
         <RoundedBox args={[0.84, 1.37, 0.055]} radius={0.027}>
           <meshStandardMaterial color="#17212b" roughness={0.35} metalness={0.4} />
         </RoundedBox>

@@ -25,7 +25,7 @@ export function WeatherCard({ weather, district }: { weather: ReturnType<typeof 
   const weekday = new Intl.DateTimeFormat(`${lang}-IN`, { weekday: "short", timeZone: "UTC" });
 
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-sky-600 to-sky-800 p-5 text-white shadow-lg">
+    <section className="rounded-[1.75rem] bg-gradient-to-b from-sky-500 to-sky-700 p-5 text-white shadow-lg">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-bold">{t("weather.title")}</h2>
@@ -46,9 +46,9 @@ export function WeatherCard({ weather, district }: { weather: ReturnType<typeof 
           <p className="flex items-center gap-1.5"><Wind className="size-4" /> {t("weather.wind")} {Math.round(current.wind_speed_10m)} km/h</p>
         </div>
       </div>
-      <div className="mt-4 flex gap-2 overflow-x-auto">
+      <div className="no-bar mt-4 flex snap-x gap-2 overflow-x-auto">
         {daily.time.map((day, i) => (
-          <div key={day} className="min-w-20 flex-1 rounded-2xl bg-white/15 p-2 text-center text-sm">
+          <div key={day} className="min-w-[4.6rem] flex-1 snap-start rounded-2xl bg-white/15 px-1.5 py-2.5 text-center text-sm backdrop-blur">
             <p className="font-medium">{weekday.format(new Date(day))}</p>
             <p className="text-2xl" title={t(condition(daily.weather_code[i]!)[1])}>{condition(daily.weather_code[i]!)[0]}</p>
             <p>{Math.round(daily.temperature_2m_max[i]!)}° / {Math.round(daily.temperature_2m_min[i]!)}°</p>

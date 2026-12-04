@@ -2,8 +2,8 @@ import { useI18n } from "../lib/i18n";
 
 export function PageTitle({ title, note }: { title: string; note?: string }) {
   return (
-    <div className="mb-5">
-      <h1 className="font-display text-2xl font-extrabold text-leaf-900 sm:text-3xl">{title}</h1>
+    <div className="mb-5 min-w-0">
+      <h1 className="font-display text-balance text-[2rem] font-extrabold leading-tight text-stone-900 sm:text-4xl">{title}</h1>
       {note && <p className="mt-1 text-sm text-stone-500">{note}</p>}
     </div>
   );
@@ -36,7 +36,7 @@ export function Chips<T extends string>({
   onChange: (v: T | "") => void;
 }) {
   return (
-    <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+    <div className="swipe gap-2">
       {options.map((o) => (
         <button key={o.value} aria-pressed={value === o.value} className={`chip ${value === o.value ? "chip-on" : ""}`} onClick={() => onChange(o.value)}>
           {o.label}

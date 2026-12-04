@@ -83,9 +83,9 @@ function Chat({ saved }: { saved: Message[] }) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col">
       <div className="flex items-start justify-between gap-3">
-        <PageTitle title={`🤖 ${t("ai.title")}`} note={t("ai.disclaimer")} />
+        <PageTitle title={t("ai.title")} note={t("ai.disclaimer")} />
         {messages.length > 0 && (
-          <button className="btn btn-soft" onClick={reset}><Trash2 className="size-4" /> {t("ai.clear")}</button>
+          <button className="btn btn-soft shrink-0 px-3.5" onClick={reset} aria-label={t("ai.clear")}><Trash2 className="size-4" /> <span className="max-sm:hidden">{t("ai.clear")}</span></button>
         )}
       </div>
       {offline && <p className="mb-3 rounded-xl bg-sun/20 px-4 py-3 text-sm">{t("ai.notConfigured")}</p>}
@@ -106,26 +106,26 @@ function Chat({ saved }: { saved: Message[] }) {
         <div ref={bottom} />
       </div>
 
-      <div className="sticky bottom-16 bg-soil pb-3 pt-2 lg:bottom-0">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.4rem)] -mx-1 rounded-[1.75rem] bg-soil/95 px-1 pb-2 pt-2 backdrop-blur lg:bottom-0 lg:pb-4">
         {error && <p role="alert" className="mb-2 text-sm text-red-700">{t(error)}</p>}
         {!busy && !offline && (
-          <div className="mb-2 flex flex-wrap gap-2">
+          <div className="no-bar mb-2 flex gap-2 overflow-x-auto">
             {chips.map((k) => <button key={k} className="chip" onClick={() => void ask(t(k))}>{t(k)}</button>)}
           </div>
         )}
         <form onSubmit={submit} className="flex gap-2">
           {voice.supported && (
-            <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label={t("ai.voice")} title={t("ai.voice")} className={`btn ${voice.listening ? "animate-pulse bg-red-600" : "btn-soft"}`}>
+            <button type="button" onClick={voice.toggle} aria-pressed={voice.listening} aria-label={t("ai.voice")} title={t("ai.voice")} className={`btn size-12 shrink-0 px-0 ${voice.listening ? "animate-pulse bg-red-600" : "btn-soft"}`}>
               <Mic className="size-5" />
             </button>
           )}
-          <input className="field" maxLength={4000} value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("ai.placeholder")} aria-label={t("ai.placeholder")} />
+          <input className="field min-w-0 rounded-full bg-white ring-1 ring-black/5" maxLength={4000} value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("ai.placeholder")} aria-label={t("ai.placeholder")} />
           {busy ? (
-            <button type="button" className="btn" onClick={() => { abort.current?.abort(); setBusy(false); }} aria-label={t("ai.stop")}>
+            <button type="button" className="btn size-12 shrink-0 px-0" onClick={() => { abort.current?.abort(); setBusy(false); }} aria-label={t("ai.stop")}>
               <Square className="size-5" />
             </button>
           ) : (
-            <button className="btn" disabled={!input.trim() || offline} aria-label={t("ai.send")}><Send className="size-5" /></button>
+            <button className="btn size-12 shrink-0 px-0" disabled={!input.trim() || offline} aria-label={t("ai.send")}><Send className="size-5" /></button>
           )}
         </form>
       </div>

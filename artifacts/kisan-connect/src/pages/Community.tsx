@@ -20,13 +20,13 @@ function NewPostForm() {
   };
 
   return (
-    <form onSubmit={submit} className="card mb-5 grid gap-3 sm:grid-cols-[1fr_auto]">
-      <textarea className="field sm:col-span-2" required rows={3} maxLength={2000} placeholder={t("community.content")} aria-label={t("community.content")} value={content} onChange={(e) => setContent(e.target.value)} />
-      <select className="field sm:w-56" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
+    <form onSubmit={submit} className="card mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+      <textarea className="field col-span-2" required rows={3} maxLength={2000} placeholder={t("community.content")} aria-label={t("community.content")} value={content} onChange={(e) => setContent(e.target.value)} />
+      <select className="field min-w-0 sm:w-56" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
         {POST_CATEGORIES.map((c) => <option key={c} value={c}>{t(`community.${c}`)}</option>)}
       </select>
-      {create.isError && <p role="alert" className="text-sm text-red-700 sm:col-span-2">{t("common.error")}</p>}
-      <button className="btn sm:col-start-2 sm:row-start-2" disabled={create.isPending}>{t("community.post")}</button>
+      <button className="btn min-h-12 px-6" disabled={create.isPending}>{t("community.post")}</button>
+      {create.isError && <p role="alert" className="col-span-2 text-sm text-red-700">{t("common.error")}</p>}
     </form>
   );
 }
@@ -53,7 +53,7 @@ function PostCard({ post, tr }: { post: Post; tr: (s: string) => string }) {
         <span className="ml-auto rounded-full bg-leaf-50 px-2.5 py-0.5 text-xs font-semibold text-leaf-700">{t(`community.${post.category}`)}</span>
       </div>
       <p className="whitespace-pre-wrap break-words">{tr(post.content)}</p>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <button className="btn btn-soft" onClick={() => like.mutate(post.id)} disabled={like.isPending} aria-pressed={post.likedByMe} aria-label={t("community.like")}>
           <Heart className={`size-4 ${post.likedByMe ? "fill-current" : ""}`} /> {post.likes}
         </button>
