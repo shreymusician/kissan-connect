@@ -1,9 +1,14 @@
 openapi: 3.1.0
 info:
   title: KisanConnect API
-  version: 1.0.0
+  version: 2.0.0
 servers:
   - url: /api
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: kc_session }
+  parameters:
+    PostId: { name: id, in: path, required: true, schema: { type: string } }
 paths:
   /healthz:
     get: { summary: Health and configured features, responses: { "200": { description: OK } } }
@@ -17,31 +22,78 @@ paths:
       responses: { "200": { description: Prices } }
   /schemes:
     get: { summary: Government schemes, responses: { "200": { description: Schemes } } }
+  /news:
+    get: { summary: Agriculture news (cached 20 minutes), responses: { "200": { description: News } } }
+  /auth/signup:
+    post:
+      summary: Create an account (name, phone, password, language)
+      responses: { "201": { description: User and session cookie }, "400": { description: Invalid input }, "409": { description: Phone already registered }, "429": { description: Too many attempts } }
+  /auth/login:
+    post:
+      summary: Log in (phone, password)
+      responses: { "200": { description: User and session cookie }, "401": { description: Wrong credentials }, "429": { description: Too many attempts } }
+  /auth/logout:
+    post: { summary: Log out, responses: { "200": { description: OK } } }
+  /auth/me:
+    get:
+      summary: The signed-in farmer
+      security: [{ session: [] }]
+      responses: { "200": { description: User }, "401": { description: Not signed in } }
+    patch:
+      summary: Update profile, language, followed crops or saved schemes
+      security: [{ session: [] }]
+      responses: { "200": { description: User }, "400": { description: Invalid input }, "401": { description: Not signed in } }
   /community/posts:
-    get: { summary: List posts, responses: { "200": { description: Posts } } }
-    post: { summary: Create a post, responses: { "201": { description: Created } } }
+    get:
+      summary: List posts
+      security: [{ session: [] }]
+      responses: { "200": { description: Posts }, "401": { description: Not signed in } }
+    post:
+      summary: Create a post
+      security: [{ session: [] }]
+      responses: { "201": { description: Created }, "401": { description: Not signed in } }
+  /community/posts/{id}:
+    delete:
+      summary: Delete your own post
+      security: [{ session: [] }]
+      parameters: [{ $ref: "#/components/parameters/PostId" }]
+      responses: { "200": { description: Deleted }, "404": { description: Not found or not yours } }
   /community/posts/{id}/like:
     post:
-      summary: Like a post
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      summary: Like or unlike a post
+      security: [{ session: [] }]
+      parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses: { "200": { description: Post }, "404": { description: Not found } }
   /community/posts/{id}/replies:
     post:
       summary: Reply to a post
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      security: [{ session: [] }]
+      parameters: [{ $ref: "#/components/parameters/PostId" }]
       responses: { "201": { description: Post }, "404": { description: Not found } }
-  /news:
-    get: { summary: Agriculture news (cached 20 minutes), responses: { "200": { description: News } } }
+  /ai/history:
+    get:
+      summary: Saved chat messages
+      security: [{ session: [] }]
+      responses: { "200": { description: Messages } }
+    delete:
+      summary: Clear the saved chat
+      security: [{ session: [] }]
+      responses: { "200": { description: Cleared } }
   /ai/chat:
     post:
       summary: KisanMitra chat (server-sent events)
+      security: [{ session: [] }]
       responses: { "200": { description: Event stream }, "503": { description: AI not configured } }
   /translate:
-    post: { summary: Translate a batch of strings, responses: { "200": { description: Translations } } }
+    post:
+      summary: Translate a batch of strings
+      security: [{ session: [] }]
+      responses: { "200": { description: Translations } }
   /tts:
     get:
       summary: Text to speech
+      security: [{ session: [] }]
       parameters:
         - { name: text, in: query, required: true, schema: { type: string } }
-        - { name: lang, in: query, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string, enum: [en, hi, kn] } }
       responses: { "200": { description: MP3 audio }, "503": { description: AI not configured } }

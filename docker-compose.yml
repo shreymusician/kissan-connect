@@ -9,11 +9,28 @@ services:
         required: false
     environment:
       PORT: 8080
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/kisanconnect}
     ports:
       - "${PORT:-8080}:8080"
     volumes:
       - data:/data
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Only reachable by the app: no port is published.
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
   data:
+  mongo-data:
