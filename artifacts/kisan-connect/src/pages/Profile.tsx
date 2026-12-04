@@ -1,57 +1,91 @@
 import { useUpdateProfile } from "@workspace/api-client-react";
-import type { User } from "@workspace/api-zod";
-import { useState, type FormEvent } from "react";
+import { dobSchema, farmSizeSchema, pincodeSchema, type ProfileUpdate, type User } from "@workspace/api-zod";
+import { useCallback, useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
+import { DobField, EducationField, FarmFields, GenderField, PlaceFields, type Details } from "../components/DetailsFields";
 import { PageTitle } from "../components/ui";
-import { useI18n } from "../lib/i18n";
-import { CROPS, localName, STATES } from "../lib/names";
+import { useI18n, type Key } from "../lib/i18n";
+
+type ProfileState = Details & { name: string; village: string };
 
 export function Profile({ user }: { user: User }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const [, navigate] = useLocation();
   const update = useUpdateProfile();
-  const [form, setForm] = useState({ name: user.name, village: user.village, district: user.district, state: user.state, crops: user.crops });
+  const [form, setForm] = useState<ProfileState>({
+    name: user.name,
+    village: user.village,
+    gender: user.gender,
+    dob: user.dob,
+    pincode: user.pincode,
+    district: user.district,
+    state: user.state,
+    education: user.education,
+    hasFarm: user.hasFarm,
+    farmSize: user.farmSize ? String(user.farmSize) : "",
+    crops: user.crops,
+  });
+  const [problem, setProblem] = useState<Key | null>(null);
+  const set = useCallback((changes: Partial<ProfileState>) => {
+    setProblem(null);
+    setForm((f) => ({ ...f, ...changes }));
+  }, []);
 
+  // Older accounts may leave details blank; anything filled in must make sense.
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    update.mutate(form, { onSuccess: () => navigate("/app") });
+    if (form.name.trim().length < 2) return setProblem("signup.needName");
+    if (form.dob && !dobSchema.safeParse(form.dob).success) return setProblem("signup.needDob");
+    if (form.pincode && !pincodeSchema.safeParse(form.pincode).success) return setProblem("signup.needPincode");
+    const size = form.hasFarm && form.farmSize ? Number(form.farmSize) : null;
+    if (size !== null && !farmSizeSchema.safeParse(size).success) return setProblem("signup.needSize");
+    const changes: ProfileUpdate = {
+      name: form.name,
+      village: form.village,
+      district: form.district,
+      state: form.state,
+      crops: form.crops,
+      gender: form.gender || undefined,
+      dob: form.dob || undefined,
+      pincode: form.pincode || undefined,
+      education: form.education || undefined,
+      hasFarm: form.hasFarm ?? undefined,
+      farmSize: form.hasFarm === null ? undefined : size,
+    };
+    // Undefined entries would blank the cached copy while saving.
+    const filled = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined)) as ProfileUpdate;
+    update.mutate(filled, { onSuccess: () => navigate("/app") });
   };
-  const toggle = (crop: string) =>
-    setForm({ ...form, crops: form.crops.includes(crop) ? form.crops.filter((c) => c !== crop) : [...form.crops, crop] });
-  const input = (key: "name" | "village" | "district", label: "auth.name" | "profile.village" | "profile.district") => (
-    <label className="text-sm font-semibold">
+
+  const input = (key: "name" | "village", label: Key) => (
+    <label className="block text-sm font-semibold">
       {t(label)}
-      <input className="field mt-1.5 font-normal" maxLength={60} required={key === "name"} minLength={key === "name" ? 2 : undefined} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+      <input className="field mt-1.5 font-normal" maxLength={60} value={form[key]} onChange={(e) => set({ [key]: e.target.value })} />
     </label>
   );
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-3xl">
+    <form onSubmit={submit} noValidate className="mx-auto max-w-5xl">
       <PageTitle title={t("profile.title")} note={`+91 ${user.phone}`} />
-      <div className="card grid gap-4 sm:grid-cols-2">
-        {input("name", "auth.name")}
-        {input("village", "profile.village")}
-        {input("district", "profile.district")}
-        <label className="text-sm font-semibold">
-          {t("profile.state")}
-          <select className="field mt-1.5 font-normal" value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })}>
-            <option value="">—</option>
-            {STATES.map((s) => <option key={s} value={s}>{localName(s, lang)}</option>)}
-          </select>
-        </label>
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <section className="card space-y-4">
+          <h2 className="font-display text-lg font-bold">🧑‍🌾 {t("signup.you")}</h2>
+          {input("name", "auth.name")}
+          <GenderField value={form} set={set} />
+          <DobField value={form} set={set} />
+        </section>
+        <section className="card space-y-4">
+          <h2 className="font-display text-lg font-bold">📍 {t("signup.place")}</h2>
+          <PlaceFields value={form} set={set} />
+          {input("village", "profile.village")}
+          <EducationField value={form} set={set} />
+        </section>
+        <section className="card space-y-4">
+          <h2 className="font-display text-lg font-bold">🌾 {t("signup.farm")}</h2>
+          <FarmFields value={form} set={set} />
+        </section>
       </div>
-      <fieldset className="card mt-4">
-        <legend className="sr-only">{t("profile.crops")}</legend>
-        <p aria-hidden className="font-display mb-3 text-lg font-bold">🌾 {t("profile.crops")}</p>
-        <div className="flex flex-wrap gap-2">
-          {CROPS.map((crop) => (
-            <button type="button" key={crop} aria-pressed={form.crops.includes(crop)} onClick={() => toggle(crop)} className={`chip ${form.crops.includes(crop) ? "chip-on" : ""}`}>
-              {localName(crop, lang)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      {update.isError && <p role="alert" className="mt-3 text-sm text-red-700">{t("common.error")}</p>}
+      {(problem || update.isError) && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{t(problem ?? "common.error")}</p>}
       <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] mt-4 lg:static">
         <button className="btn w-full text-base shadow-lg sm:w-auto sm:px-10 lg:shadow-none" disabled={update.isPending}>{t("profile.save")}</button>
       </div>

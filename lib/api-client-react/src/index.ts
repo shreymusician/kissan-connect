@@ -7,6 +7,7 @@ import type {
   NewPost,
   NewReply,
   NewsItem,
+  PincodeInfo,
   Post,
   PricesResponse,
   ProfileUpdate,
@@ -49,6 +50,16 @@ export const usePrices = (filters: { state?: string; category?: string }) => {
     queryFn: () => request<PricesResponse>(`/api/prices?${params}`),
   });
 };
+
+/** Place details for a complete pincode; idle until six digits are in. */
+export const usePincode = (pincode: string) =>
+  useQuery({
+    queryKey: ["pincode", pincode],
+    enabled: /^[1-9]\d{5}$/.test(pincode),
+    retry: false,
+    staleTime: Infinity,
+    queryFn: () => request<PincodeInfo>(`/api/pincode/${pincode}`),
+  });
 
 export const useSchemes = () =>
   useQuery({ queryKey: ["schemes"], queryFn: () => request<Scheme[]>("/api/schemes") });

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { canonicalState } from "@workspace/api-zod";
 import { useEffect, useState } from "react";
 import type { Key } from "../lib/i18n";
 
@@ -20,11 +21,37 @@ interface Place { lat: number; lon: number; source: Source }
 
 const BENGALURU: Place = { lat: 12.97, lon: 77.59, source: "default" };
 
-async function findDistrict(name: string): Promise<Place | null> {
-  const params = new URLSearchParams({ name, countryCode: "IN", count: "1" });
+/** Postal district names the weather service knows under another name or town. */
+const PLACE_NAMES: Record<string, string> = {
+  bangalore: "Bengaluru",
+  "bangalore rural": "Bengaluru",
+  mysore: "Mysuru",
+  mangalore: "Mangaluru",
+  "dakshina kannada": "Mangaluru",
+  "uttara kannada": "Karwar",
+  kodagu: "Madikeri",
+  belgaum: "Belagavi",
+  bellary: "Ballari",
+  gulbarga: "Kalaburagi",
+  bijapur: "Vijayapura",
+  shimoga: "Shivamogga",
+  tumkur: "Tumakuru",
+  chikmagalur: "Chikkamagaluru",
+  davanagere: "Davangere",
+  chikkaballapur: "Chik Ballapur",
+  chikballapur: "Chik Ballapur",
+  chamarajanagar: "Chamarajanagar",
+};
+
+interface Hit { latitude: number; longitude: number; admin1?: string }
+
+async function findDistrict(name: string, state: string): Promise<Place | null> {
+  const params = new URLSearchParams({ name: PLACE_NAMES[name.trim().toLowerCase()] ?? name, countryCode: "IN", count: "10" });
   const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
   if (!res.ok) return null;
-  const hit = ((await res.json()) as { results?: { latitude: number; longitude: number }[] }).results?.[0];
+  const hits = ((await res.json()) as { results?: Hit[] }).results ?? [];
+  // Many places share a name, so it has to be in the farmer's own state.
+  const hit = state ? hits.find((h) => canonicalState(h.admin1 ?? "") === state) : hits[0];
   return hit ? { lat: hit.latitude, lon: hit.longitude, source: "district" } : null;
 }
 
@@ -43,7 +70,7 @@ async function fetchForecast({ lat, lon }: Place): Promise<Forecast> {
 }
 
 /** Forecast for the profile district, else the device location, else Bengaluru. */
-export function useForecast(district: string) {
+export function useForecast(district: string, state = "") {
   const [device, setDevice] = useState<Place | null>(null);
 
   useEffect(() => {
@@ -57,10 +84,10 @@ export function useForecast(district: string) {
   }, [district]);
 
   return useQuery({
-    queryKey: ["weather", district, device?.lat, device?.lon],
+    queryKey: ["weather", district, state, device?.lat, device?.lon],
     staleTime: 15 * 60_000,
     queryFn: async () => {
-      const place = (district ? await findDistrict(district) : null) ?? device ?? BENGALURU;
+      const place = (district ? await findDistrict(district, state) : null) ?? device ?? BENGALURU;
       return { forecast: await fetchForecast(place), source: place.source };
     },
   });

@@ -11,6 +11,8 @@ function systemPrompt(language: string, user: User) {
   const farm = [
     user.district && `District: ${user.district}`,
     user.state && `State: ${user.state}`,
+    user.farmSize && `Farm size: ${user.farmSize} acres`,
+    user.hasFarm === false && "Does not have a farm yet",
     user.crops.length && `Crops: ${user.crops.join(", ")}`,
   ].filter(Boolean);
   return `You are KisanMitra, a friendly farming assistant for farmers in India.

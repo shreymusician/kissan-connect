@@ -13,6 +13,7 @@ import { authRouter } from "./routes/auth";
 import { communityRouter } from "./routes/community";
 import { healthRouter } from "./routes/health";
 import { newsRouter } from "./routes/news";
+import { pincodeRouter } from "./routes/pincode";
 import { pricesRouter } from "./routes/prices";
 import { schemesRouter } from "./routes/schemes";
 import { translateRouter } from "./routes/translate";
@@ -41,6 +42,7 @@ export function createApp(store: Store, dataDir = env.dataDir) {
     healthRouter(store),
     pricesRouter,
     schemesRouter,
+    pincodeRouter(),
     authRouter(store, auth),
     newsRouter,
     communityRouter(store, auth),

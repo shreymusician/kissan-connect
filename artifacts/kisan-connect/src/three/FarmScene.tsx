@@ -96,8 +96,8 @@ export default function FarmScene({ step, text, animate, running }: { step: numb
         {step === 4 && <Particles kind="confetti" animate={animate} />}
       </Canvas>
       {!shown && (
-        <div aria-hidden className="absolute inset-0 grid animate-pulse place-items-center bg-gradient-to-b from-sky-300 via-amber-100 to-leaf-500 text-7xl">
-          🌾
+        <div aria-hidden className="absolute inset-0 grid place-items-center bg-gradient-to-b from-sky-300 via-amber-100 to-leaf-500">
+          <img src="/logo.png" alt="" className="size-32 animate-pulse drop-shadow-xl" />
         </div>
       )}
     </>

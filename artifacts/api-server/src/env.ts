@@ -28,6 +28,8 @@ export const env = {
   ttsModel: value("OPENAI_TTS_MODEL") ?? "tts-1",
   mongoUri: value("MONGODB_URI"),
   dataGovKey: value("DATAGOV_API_KEY"),
+  // Set but blank means: never call out, work from the number alone.
+  pincodeApi: (process.env.PINCODE_API_URL ?? "https://api.postalpincode.in/pincode").trim(),
   dataDir: path.resolve(packageDir, value("DATA_DIR") ?? ".data"),
   jwtSecret: value("JWT_SECRET"),
   corsOrigin: value("CORS_ORIGIN"),

@@ -41,7 +41,7 @@ function Visitor({ mode }: { mode: "login" | "signup" }) {
   const [location] = useLocation();
   // Someone already signed in goes straight to the app.
   if (me.data && location === "/login") return <Redirect to="/app" replace />;
-  if (me.data && location === "/signup") return <Redirect to="/app/profile" replace />;
+  if (me.data && location === "/signup") return <Redirect to="/app" replace />;
   return <Auth mode={mode} />;
 }
 

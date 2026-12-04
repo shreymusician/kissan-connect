@@ -44,6 +44,20 @@ export interface Store {
   close(): Promise<void>;
 }
 
+/** Fills in fields that older records were saved without. */
+const complete = (u: UserRecord): UserRecord => ({
+  ...u,
+  village: u.village ?? "",
+  district: u.district ?? "",
+  state: u.state ?? "",
+  gender: u.gender ?? "",
+  dob: u.dob ?? "",
+  pincode: u.pincode ?? "",
+  education: u.education ?? "",
+  hasFarm: u.hasFarm ?? null,
+  farmSize: u.farmSize ?? null,
+});
+
 const seedPosts = (): PostRecord[] =>
   seed.map(({ likes, ...post }) => ({ ...post, userId: "", likedBy: [], baseLikes: likes }));
 
@@ -93,14 +107,20 @@ export async function fileStore(dir: string): Promise<Store> {
       await save();
       return user;
     },
-    userByPhone: async (phone) => copy(data.users.find((u) => u.phone === phone) ?? null),
-    userById: async (id) => copy(data.users.find((u) => u.id === id) ?? null),
+    async userByPhone(phone) {
+      const user = data.users.find((u) => u.phone === phone);
+      return user ? complete(copy(user)) : null;
+    },
+    async userById(id) {
+      const user = data.users.find((u) => u.id === id);
+      return user ? complete(copy(user)) : null;
+    },
     async updateUser(id, changes) {
       const user = data.users.find((u) => u.id === id);
       if (!user) return null;
       Object.assign(user, changes);
       await save();
-      return copy(user);
+      return complete(copy(user));
     },
     listPosts: async () => copy([...data.posts].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 200)),
     async createPost(post) {
@@ -149,6 +169,12 @@ export async function mongoStore(uri: string): Promise<Store> {
         village: text,
         district: text,
         state: text,
+        gender: { type: String, default: "" as const },
+        dob: text,
+        pincode: text,
+        education: { type: String, default: "" as const },
+        hasFarm: { type: Boolean, default: null },
+        farmSize: { type: Number, default: null },
         language: { type: String, enum: ["en", "hi", "kn"], default: "en" },
         crops: [String],
         savedSchemes: [String],
@@ -194,7 +220,7 @@ export async function mongoStore(uri: string): Promise<Store> {
   };
   const user = (doc: unknown): UserRecord | null => {
     const u = clean<UserRecord>(doc);
-    return u && { ...u, village: u.village ?? "", district: u.district ?? "", state: u.state ?? "" };
+    return u && complete(u);
   };
   const post = (doc: unknown): PostRecord | null => {
     const p = clean<PostRecord>(doc);

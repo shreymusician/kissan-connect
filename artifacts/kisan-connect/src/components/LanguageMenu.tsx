@@ -37,8 +37,11 @@ export function LanguageMenu() {
 
 export function Logo({ light }: { light?: boolean }) {
   return (
-    <span className={`font-display whitespace-nowrap text-lg font-extrabold sm:text-xl ${light ? "text-white" : "text-leaf-900"}`}>
-      🌾 Kisan<span className={light ? "text-sun" : "text-leaf-600"}>Connect</span>
+    <span className={`font-display flex items-center gap-2 whitespace-nowrap text-lg font-extrabold sm:text-xl ${light ? "text-white" : "text-leaf-900"}`}>
+      <img src="/logo.png" alt="" width={40} height={40} className="size-10 shrink-0" />
+      <span>
+        Kisan<span className={light ? "text-sun" : "text-leaf-600"}>Connect</span>
+      </span>
     </span>
   );
 }

@@ -8,10 +8,8 @@ const FarmScene = lazy(() => import("./FarmScene"));
 
 function Still() {
   return (
-    <div className="flex h-full items-end justify-center gap-2 bg-gradient-to-b from-sky-300 via-sky-100 to-leaf-500 pb-10 text-8xl">
-      <span>🌾</span>
-      <span>👨‍🌾📱</span>
-      <span>🌾</span>
+    <div className="grid h-full place-items-center bg-gradient-to-b from-sky-300 via-sky-100 to-leaf-500 p-10">
+      <img src="/logo.png" alt="KisanConnect" className="max-h-full w-72 max-w-full object-contain drop-shadow-xl" />
     </div>
   );
 }

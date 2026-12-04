@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 process.env.OPENAI_API_KEY = " ";
 process.env.DATAGOV_API_KEY = " ";
 process.env.JWT_SECRET = " ";
+process.env.PINCODE_API_URL = " ";
 process.env.LOG_LEVEL = "silent";
 
 // Set MONGODB_TEST_URI to run the same tests against a real MongoDB.
@@ -52,7 +53,20 @@ const call = (method: string, url: string, body?: unknown, cookie?: string) =>
   });
 
 // Throwaway test values.
-const farmer = (phone: string) => ({ name: "Test Farmer", phone, password: "test-pass-123" });
+const farmer = (phone: string) => ({
+  name: "Test Farmer",
+  phone,
+  password: "test-pass-123",
+  gender: "female",
+  dob: "1990-05-17",
+  pincode: "571401",
+  state: "Karnataka",
+  district: "Mandya",
+  education: "degree",
+  hasFarm: true,
+  farmSize: 2.5,
+  crops: ["Ragi"],
+});
 
 async function signUp(phone: string) {
   const res = await call("POST", "/auth/signup", farmer(phone));
@@ -94,6 +108,37 @@ test("sign up, log in and update the profile", async () => {
   assert.equal(updated.district, "Mandya");
   assert.deepEqual(updated.crops, ["Tomato"]);
   assert.equal(updated.phone, "9876500001");
+});
+
+test("sign-up checks the personal and farm details", async () => {
+  for (const wrong of [{ dob: "2001-02-30" }, { pincode: "012345" }, { farmSize: null }, { crops: [] }, { gender: "" }])
+    assert.equal((await call("POST", "/auth/signup", { ...farmer("9876500009"), ...wrong })).status, 400, JSON.stringify(wrong));
+
+  // Without a farm, size and crops are not needed, and stray values are dropped.
+  const res = await call("POST", "/auth/signup", { ...farmer("9876500010"), hasFarm: false, farmSize: 9 });
+  assert.equal(res.status, 201);
+  const user: any = await res.json();
+  assert.deepEqual([user.hasFarm, user.farmSize, user.crops, user.district], [false, null, [], "Mandya"]);
+});
+
+test("pincodes and regional crops", async () => {
+  assert.deepEqual(await (await call("GET", "/pincode/571401")).json(), {
+    pincode: "571401",
+    state: "Karnataka",
+    district: "",
+    source: "offline",
+  });
+  assert.equal((await call("GET", "/pincode/12ab")).status, 400);
+  assert.equal((await call("GET", "/pincode/999999")).status, 404);
+
+  const { canonicalState, cropsFor, CROP_NAMES, STATE_NAMES, stateFromPincode } = await import("@workspace/api-zod");
+  assert.deepEqual(["110001", "403001", "500001", "682001", "834001"].map(stateFromPincode), ["Delhi", "Goa", "Telangana", "Kerala", "Jharkhand"]);
+  assert.equal(canonicalState("Jammu & Kashmir"), "Jammu and Kashmir");
+  assert.equal(cropsFor("Karnataka", "Kodagu")[0], "Coffee");
+  assert.ok(cropsFor("Punjab").includes("Wheat"));
+  assert.ok(cropsFor("").length > 0);
+  // Every crop offered anywhere must be a known one, so it has translations.
+  for (const state of STATE_NAMES) for (const crop of cropsFor(state)) assert.ok(CROP_NAMES.includes(crop), `${state}: ${crop}`);
 });
 
 test("community posts belong to their authors", async () => {

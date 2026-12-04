@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export * from "./regions";
+
 export const LANGUAGES = ["en", "hi", "kn"] as const;
 export const languageSchema = z.enum(LANGUAGES);
 export type Language = z.infer<typeof languageSchema>;
@@ -81,18 +83,67 @@ export const phoneSchema = z
   .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+91|0)(?=\d{10}$)/, ""))
   .pipe(z.string().regex(/^[6-9]\d{9}$/));
 
-export const signupSchema = z.object({
-  name: z.string().trim().min(2).max(60),
-  phone: phoneSchema,
-  password: z.string().min(8).max(72),
-  language: languageSchema.default("en"),
-});
+export const GENDERS = ["male", "female", "other"] as const;
+export type Gender = (typeof GENDERS)[number];
+export const EDUCATION = ["schooling", "preuniversity", "degree"] as const;
+export type Education = (typeof EDUCATION)[number];
+
+export const AGE_LIMITS = { min: 10, max: 110 };
+
+/** A real calendar date, written YYYY-MM-DD, for someone within the age limits. */
+export const dobSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((v) => {
+    const date = new Date(`${v}T00:00:00Z`);
+    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== v) return false;
+    const age = (Date.now() - date.getTime()) / (365.2425 * 24 * 60 * 60 * 1000);
+    return age >= AGE_LIMITS.min && age <= AGE_LIMITS.max;
+  });
+
+export const pincodeSchema = z.string().trim().regex(/^[1-9]\d{5}$/);
+
+/** Acres. */
+export const farmSizeSchema = z.number().positive().max(10_000);
+
+export interface PincodeInfo {
+  pincode: string;
+  state: string;
+  /** "" when only the state could be worked out */
+  district: string;
+  source: "postal" | "offline";
+}
+
+const list = z.array(z.string().trim().min(1).max(60)).max(40);
+const place = z.string().trim().min(1).max(60);
+
+export const signupSchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+    phone: phoneSchema,
+    password: z.string().min(8).max(72),
+    language: languageSchema.default("en"),
+    gender: z.enum(GENDERS),
+    dob: dobSchema,
+    pincode: pincodeSchema,
+    state: place,
+    district: place,
+    education: z.enum(EDUCATION),
+    hasFarm: z.boolean(),
+    farmSize: farmSizeSchema.nullable().default(null),
+    crops: list.default([]),
+  })
+  .superRefine((v, context) => {
+    if (!v.hasFarm) return;
+    if (v.farmSize === null) context.addIssue({ code: "custom", path: ["farmSize"], message: "required" });
+    if (!v.crops.length) context.addIssue({ code: "custom", path: ["crops"], message: "required" });
+  })
+  // Farm details mean nothing without a farm.
+  .transform((v) => (v.hasFarm ? v : { ...v, farmSize: null, crops: [] }));
 export type Signup = z.input<typeof signupSchema>;
 
 export const loginSchema = z.object({ phone: phoneSchema, password: z.string().min(1).max(72) });
 export type Login = z.input<typeof loginSchema>;
-
-const list = z.array(z.string().trim().min(1).max(60)).max(40);
 
 export const profileSchema = z
   .object({
@@ -101,6 +152,12 @@ export const profileSchema = z
     district: z.string().trim().max(60),
     state: z.string().trim().max(60),
     language: languageSchema,
+    gender: z.enum(GENDERS),
+    dob: dobSchema,
+    pincode: pincodeSchema,
+    education: z.enum(EDUCATION),
+    hasFarm: z.boolean(),
+    farmSize: farmSizeSchema.nullable(),
     crops: list,
     savedSchemes: list,
   })
@@ -114,6 +171,13 @@ export interface User {
   village: string;
   district: string;
   state: string;
+  /** The personal details are empty for accounts made before sign-up asked for them. */
+  gender: Gender | "";
+  dob: string;
+  pincode: string;
+  education: Education | "";
+  hasFarm: boolean | null;
+  farmSize: number | null;
   language: Language;
   crops: string[];
   savedSchemes: string[];

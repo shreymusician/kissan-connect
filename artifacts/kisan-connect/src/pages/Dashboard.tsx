@@ -14,7 +14,7 @@ const TREND = { rising: "📈", falling: "📉", stable: "➡️" };
 
 export function Dashboard({ user }: { user: User }) {
   const { t, lang } = useI18n();
-  const weather = useForecast(user.district);
+  const weather = useForecast(user.district, user.state);
   const prices = usePrices({});
   const schemes = useSchemes();
   const news = useNews();
@@ -37,7 +37,7 @@ export function Dashboard({ user }: { user: User }) {
         <Link href="/app/assistant" className="btn btn-sun relative mt-4"><Bot className="size-4" /> {t("home.askCta")}</Link>
       </section>
 
-      {(!user.district || !user.crops.length) && (
+      {(!user.district || user.hasFarm === null || (user.hasFarm && !user.crops.length)) && (
         <div className="card flex flex-wrap items-center justify-between gap-3 border-sun bg-sun/10">
           <p>🧑‍🌾 {t("dash.setup")}</p>
           <Link href="/app/profile" className="btn">{t("dash.setupCta")}</Link>

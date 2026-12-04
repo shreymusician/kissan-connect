@@ -51,11 +51,15 @@ function write(
   return y + size * 1.45;
 }
 
+const logo = new Image();
+logo.src = "/logo.png";
+
 function draw(ctx: CanvasRenderingContext2D, step: number, s: ScreenText) {
   ctx.clearRect(0, 0, W, H);
   box(ctx, 0, 0, W, H, "#fbf8f1", 0);
   box(ctx, 0, 0, W, 150, "#2f6321", 0);
-  write(ctx, "🌾 KisanConnect", 40, 92, { size: 42, color: "#fff", weight: 700 });
+  if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 28, 25, 100, 100);
+  write(ctx, "KisanConnect", 146, 90, { size: 42, color: "#fff", weight: 700, width: 360 });
   box(ctx, 40, 175, 220, 54, "#fdecc4", 27);
   write(ctx, s.example, 150, 213, { size: 26, color: "#7a5200", align: "center", width: 200 });
 
@@ -125,6 +129,7 @@ export function PhoneScreen({ step, text, animate }: { step: number; text: Scree
       texture.needsUpdate = true;
     };
     paint();
+    logo.decode().then(paint, () => {});
     // Redraw once the Indic web fonts have arrived.
     const sample = Object.values(text).flat().join(" ");
     Promise.all(

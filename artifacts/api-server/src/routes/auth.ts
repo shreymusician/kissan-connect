@@ -24,9 +24,6 @@ export function authRouter(store: Store, auth: Auth) {
       id: randomUUID(),
       passwordHash: await bcrypt.hash(password, 11),
       village: "",
-      district: "",
-      state: "",
-      crops: [],
       savedSchemes: [],
       createdAt: new Date().toISOString(),
     });

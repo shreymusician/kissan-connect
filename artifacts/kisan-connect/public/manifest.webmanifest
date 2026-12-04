@@ -1,10 +1,17 @@
 {
+  "id": "/",
   "name": "KisanConnect",
   "short_name": "KisanConnect",
   "description": "Farming advice, mandi prices, schemes, news and weather for Indian farmers.",
   "start_url": "/app",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f2f4f1",
+  "background_color": "#fcf9e8",
   "theme_color": "#10291a",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
