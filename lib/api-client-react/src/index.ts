@@ -1,0 +1,178 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  ChatMessage,
+  ChatRequest,
+  Health,
+  Login,
+  NewPost,
+  NewReply,
+  NewsItem,
+  Post,
+  PricesResponse,
+  ProfileUpdate,
+  Scheme,
+  Signup,
+  TranslateResponse,
+  User,
+} from "@workspace/api-zod";
+
+export class ApiError extends Error {
+  constructor(public status: number, public code: string) {
+    super(code);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    ...init,
+    headers: init?.body ? { "Content-Type": "application/json" } : undefined,
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(res.status, body.error ?? "request_failed");
+  }
+  return res.json() as Promise<T>;
+}
+
+const post = <T>(path: string, body?: unknown) =>
+  request<T>(path, { method: "POST", body: JSON.stringify(body ?? {}) });
+
+export const useHealth = () =>
+  useQuery({ queryKey: ["health"], queryFn: () => request<Health>("/api/healthz") });
+
+export const usePrices = (filters: { state?: string; category?: string }) => {
+  const params = new URLSearchParams(
+    Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])),
+  );
+  return useQuery({
+    queryKey: ["prices", filters],
+    queryFn: () => request<PricesResponse>(`/api/prices?${params}`),
+  });
+};
+
+export const useSchemes = () =>
+  useQuery({ queryKey: ["schemes"], queryFn: () => request<Scheme[]>("/api/schemes") });
+
+export const useNews = () =>
+  useQuery({
+    queryKey: ["news"],
+    queryFn: () => request<NewsItem[]>("/api/news"),
+    staleTime: 5 * 60_000,
+  });
+
+export const usePosts = () =>
+  useQuery({ queryKey: ["posts"], queryFn: () => request<Post[]>("/api/community/posts") });
+
+function usePostMutation<V>(fn: (vars: V) => Promise<unknown>) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: () => client.invalidateQueries({ queryKey: ["posts"] }) });
+}
+
+const postPath = (id: string) => `/api/community/posts/${encodeURIComponent(id)}`;
+
+export const useCreatePost = () => usePostMutation((body: NewPost) => post<Post>("/api/community/posts", body));
+export const useLikePost = () => usePostMutation((id: string) => post<Post>(`${postPath(id)}/like`));
+export const useDeletePost = () => usePostMutation((id: string) => request(postPath(id), { method: "DELETE" }));
+export const useReply = () =>
+  usePostMutation(({ id, ...body }: NewReply & { id: string }) => post<Post>(`${postPath(id)}/replies`, body));
+
+/** The signed-in user, or null for visitors. */
+export const useMe = () =>
+  useQuery({
+    queryKey: ["me"],
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async () => {
+      try {
+        return await request<User>("/api/auth/me");
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) return null;
+        throw err;
+      }
+    },
+  });
+
+function useSession<V>(fn: (vars: V) => Promise<User>) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: (user) => {
+      // Drop anything cached for a previous user.
+      client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+      client.setQueryData(["me"], user);
+    },
+  });
+}
+
+export const useSignup = () => useSession((body: Signup) => post<User>("/api/auth/signup", body));
+export const useLogin = () => useSession((body: Login) => post<User>("/api/auth/login", body));
+
+export function useLogout() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => post("/api/auth/logout"),
+    onSuccess: () => {
+      client.setQueryData(["me"], null);
+      client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
+    },
+  });
+}
+
+export function useUpdateProfile() {
+  const client = useQueryClient();
+  return useMutation({
+    // One at a time, so quick taps cannot overwrite each other out of order.
+    scope: { id: "profile" },
+    mutationFn: (changes: ProfileUpdate) =>
+      request<User>("/api/auth/me", { method: "PATCH", body: JSON.stringify(changes) }),
+    onMutate: (changes) => {
+      const previous = client.getQueryData<User>(["me"]);
+      if (previous) client.setQueryData(["me"], { ...previous, ...changes });
+      return { previous };
+    },
+    onError: (_err, _changes, context) => context?.previous && client.setQueryData(["me"], context.previous),
+    onSuccess: (user) => client.setQueryData(["me"], user),
+  });
+}
+
+export const useChatHistory = () =>
+  useQuery({ queryKey: ["chat"], queryFn: () => request<ChatMessage[]>("/api/ai/history"), gcTime: 0 });
+
+export const clearChat = () => request("/api/ai/history", { method: "DELETE" });
+
+export const translateTexts = (target: string, texts: string[]) =>
+  post<TranslateResponse>("/api/translate", { target, texts });
+
+export const ttsUrl = (text: string, lang: string) => `/api/tts?${new URLSearchParams({ text, lang })}`;
+
+/** Streams the assistant reply, calling onDelta for each chunk of text. */
+export async function streamChat(body: ChatRequest, onDelta: (text: string) => void, signal?: AbortSignal) {
+  const res = await fetch("/api/ai/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new ApiError(res.status, data.error ?? "request_failed");
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const events = buffer.split("\n\n");
+    buffer = events.pop() ?? "";
+    for (const event of events) {
+      if (!event.startsWith("data: ")) continue;
+      const data = JSON.parse(event.slice(6)) as { delta?: string; error?: string; done?: boolean };
+      if (data.error) throw new ApiError(502, data.error);
+      if (data.delta) onDelta(data.delta);
+      if (data.done) return;
+    }
+  }
+  throw new ApiError(502, "stream_interrupted");
+}

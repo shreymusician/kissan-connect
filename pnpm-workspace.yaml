@@ -1,0 +1,9 @@
+packages:
+  - artifacts/*
+  - lib/*
+
+# Only install package versions that have been public for at least a day.
+minimumReleaseAge: 1440
+
+onlyBuiltDependencies:
+  - esbuild

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pm-kisan",
+    "level": "central",
+    "url": "https://pmkisan.gov.in",
+    "name": { "en": "PM-KISAN Samman Nidhi", "hi": "पीएम-किसान सम्मान निधि", "kn": "ಪಿಎಂ-ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ" },
+    "description": { "en": "Direct income support for landholding farmer families.", "hi": "भूमिधारक किसान परिवारों के लिए सीधी आय सहायता।", "kn": "ಜಮೀನು ಹೊಂದಿರುವ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ನೇರ ಆದಾಯ ಬೆಂಬಲ." },
+    "benefit": { "en": "₹6,000 a year, paid in three instalments to the bank account.", "hi": "₹6,000 प्रति वर्ष, तीन किस्तों में बैंक खाते में।", "kn": "ವರ್ಷಕ್ಕೆ ₹6,000, ಮೂರು ಕಂತುಗಳಲ್ಲಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ." },
+    "eligibility": { "en": "Landholding farmer families, subject to exclusions such as income-tax payers.", "hi": "भूमिधारक किसान परिवार; आयकरदाता जैसे कुछ वर्ग बाहर हैं।", "kn": "ಜಮೀನು ಹೊಂದಿರುವ ರೈತ ಕುಟುಂಬಗಳು; ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿದಾರರಂತಹ ವರ್ಗಗಳಿಗೆ ವಿನಾಯಿತಿ ಇದೆ." },
+    "howToApply": { "en": "Register on the PM-KISAN portal or at a Common Service Centre, then complete e-KYC.", "hi": "पीएम-किसान पोर्टल या कॉमन सर्विस सेंटर पर पंजीकरण करें, फिर ई-केवाईसी पूरा करें।", "kn": "ಪಿಎಂ-ಕಿಸಾನ್ ಪೋರ್ಟಲ್ ಅಥವಾ ಸಾಮಾನ್ಯ ಸೇವಾ ಕೇಂದ್ರದಲ್ಲಿ ನೋಂದಾಯಿಸಿ, ನಂತರ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳಿಸಿ." }
+  },
+  {
+    "id": "pmfby",
+    "level": "central",
+    "url": "https://pmfby.gov.in",
+    "name": { "en": "PM Fasal Bima Yojana", "hi": "प्रधानमंत्री फसल बीमा योजना", "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ" },
+    "description": { "en": "Crop insurance against natural calamities, pests and diseases.", "hi": "प्राकृतिक आपदा, कीट और रोग से फसल बीमा।", "kn": "ನೈಸರ್ಗಿಕ ವಿಕೋಪ, ಕೀಟ ಮತ್ತು ರೋಗಗಳ ವಿರುದ್ಧ ಬೆಳೆ ವಿಮೆ." },
+    "benefit": { "en": "Farmer premium is capped at 2% (Kharif), 1.5% (Rabi) and 5% (commercial or horticultural crops).", "hi": "किसान का प्रीमियम अधिकतम 2% (खरीफ), 1.5% (रबी) और 5% (वाणिज्यिक/बागवानी फसल)।", "kn": "ರೈತರ ಪ್ರೀಮಿಯಂ ಗರಿಷ್ಠ 2% (ಮುಂಗಾರು), 1.5% (ಹಿಂಗಾರು) ಮತ್ತು 5% (ವಾಣಿಜ್ಯ/ತೋಟಗಾರಿಕೆ ಬೆಳೆ)." },
+    "eligibility": { "en": "Farmers growing notified crops in notified areas, including tenant farmers.", "hi": "अधिसूचित क्षेत्र में अधिसूचित फसल उगाने वाले किसान, बटाईदार भी।", "kn": "ಅಧಿಸೂಚಿತ ಪ್ರದೇಶದಲ್ಲಿ ಅಧಿಸೂಚಿತ ಬೆಳೆ ಬೆಳೆಯುವ ರೈತರು, ಗೇಣಿದಾರರೂ ಸೇರಿ." },
+    "howToApply": { "en": "Apply through your bank, a Common Service Centre or the PMFBY portal before the season cut-off date.", "hi": "सीज़न की अंतिम तारीख से पहले बैंक, कॉमन सर्विस सेंटर या पोर्टल से आवेदन करें।", "kn": "ಹಂಗಾಮಿನ ಕೊನೆಯ ದಿನಾಂಕದ ಮೊದಲು ಬ್ಯಾಂಕ್, ಸೇವಾ ಕೇಂದ್ರ ಅಥವಾ ಪೋರ್ಟಲ್ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ." }
+  },
+  {
+    "id": "kcc",
+    "level": "central",
+    "url": "https://www.myscheme.gov.in/schemes/kcc",
+    "name": { "en": "Kisan Credit Card", "hi": "किसान क्रेडिट कार्ड", "kn": "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್" },
+    "description": { "en": "Short-term credit for cultivation and allied activities.", "hi": "खेती और संबंधित कार्यों के लिए अल्पकालिक ऋण।", "kn": "ಕೃಷಿ ಮತ್ತು ಪೂರಕ ಚಟುವಟಿಕೆಗಳಿಗೆ ಅಲ್ಪಾವಧಿ ಸಾಲ." },
+    "benefit": { "en": "Concessional interest on short-term crop loans, with an extra incentive for timely repayment.", "hi": "अल्पकालिक फसल ऋण पर रियायती ब्याज, समय पर चुकाने पर अतिरिक्त छूट।", "kn": "ಅಲ್ಪಾವಧಿ ಬೆಳೆ ಸಾಲಕ್ಕೆ ರಿಯಾಯಿತಿ ಬಡ್ಡಿ, ಸಮಯಕ್ಕೆ ಮರುಪಾವತಿಸಿದರೆ ಹೆಚ್ಚುವರಿ ಪ್ರೋತ್ಸಾಹ." },
+    "eligibility": { "en": "Farmers, tenant farmers, sharecroppers, and those in dairy or fisheries.", "hi": "किसान, बटाईदार, पशुपालक और मछली पालक।", "kn": "ರೈತರು, ಗೇಣಿದಾರರು, ಹೈನುಗಾರರು ಮತ್ತು ಮೀನುಗಾರರು." },
+    "howToApply": { "en": "Apply at a bank or cooperative society with land records and identity proof.", "hi": "भूमि रिकॉर्ड और पहचान पत्र के साथ बैंक या सहकारी समिति में आवेदन करें।", "kn": "ಭೂ ದಾಖಲೆ ಮತ್ತು ಗುರುತಿನ ಚೀಟಿಯೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಸಹಕಾರಿ ಸಂಘದಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ." }
+  },
+  {
+    "id": "soil-health-card",
+    "level": "central",
+    "url": "https://soilhealth.dac.gov.in",
+    "name": { "en": "Soil Health Card", "hi": "मृदा स्वास्थ्य कार्ड", "kn": "ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್" },
+    "description": { "en": "Soil testing with crop-wise nutrient advice.", "hi": "मिट्टी की जांच और फसल अनुसार पोषक सलाह।", "kn": "ಮಣ್ಣು ಪರೀಕ್ಷೆ ಮತ್ತು ಬೆಳೆವಾರು ಪೋಷಕಾಂಶ ಸಲಹೆ." },
+    "benefit": { "en": "A card showing soil nutrient status and fertiliser recommendations.", "hi": "मिट्टी के पोषक तत्व और उर्वरक सिफारिश वाला कार्ड।", "kn": "ಮಣ್ಣಿನ ಪೋಷಕಾಂಶ ಸ್ಥಿತಿ ಮತ್ತು ರಸಗೊಬ್ಬರ ಶಿಫಾರಸು ತೋರಿಸುವ ಕಾರ್ಡ್." },
+    "eligibility": { "en": "All farmers.", "hi": "सभी किसान।", "kn": "ಎಲ್ಲಾ ರೈತರು." },
+    "howToApply": { "en": "Contact the local agriculture office or soil testing laboratory.", "hi": "स्थानीय कृषि कार्यालय या मिट्टी जांच प्रयोगशाला से संपर्क करें।", "kn": "ಸ್ಥಳೀಯ ಕೃಷಿ ಕಚೇರಿ ಅಥವಾ ಮಣ್ಣು ಪರೀಕ್ಷಾ ಪ್ರಯೋಗಾಲಯವನ್ನು ಸಂಪರ್ಕಿಸಿ." }
+  },
+  {
+    "id": "pm-kusum",
+    "level": "central",
+    "url": "https://pmkusum.mnre.gov.in",
+    "name": { "en": "PM-KUSUM Solar Pumps", "hi": "पीएम-कुसुम सोलर पंप", "kn": "ಪಿಎಂ-ಕುಸುಮ್ ಸೌರ ಪಂಪ್" },
+    "description": { "en": "Support for solar irrigation pumps and farm solar power.", "hi": "सोलर सिंचाई पंप और खेत पर सौर ऊर्जा के लिए सहायता।", "kn": "ಸೌರ ನೀರಾವರಿ ಪಂಪ್ ಮತ್ತು ಕೃಷಿ ಸೌರ ವಿದ್ಯುತ್‌ಗೆ ನೆರವು." },
+    "benefit": { "en": "Central and state subsidy on eligible solar pumps. Shares vary by state.", "hi": "पात्र सोलर पंप पर केंद्र और राज्य सब्सिडी; हिस्सा राज्य अनुसार बदलता है।", "kn": "ಅರ್ಹ ಸೌರ ಪಂಪ್‌ಗಳಿಗೆ ಕೇಂದ್ರ ಮತ್ತು ರಾಜ್ಯ ಸಹಾಯಧನ; ಪ್ರಮಾಣ ರಾಜ್ಯವಾರು ಬದಲಾಗುತ್ತದೆ." },
+    "eligibility": { "en": "Individual farmers, farmer groups, cooperatives and panchayats.", "hi": "किसान, किसान समूह, सहकारी समितियां और पंचायत।", "kn": "ರೈತರು, ರೈತ ಗುಂಪುಗಳು, ಸಹಕಾರಿಗಳು ಮತ್ತು ಪಂಚಾಯಿತಿಗಳು." },
+    "howToApply": { "en": "Apply through your state's renewable energy or agriculture department.", "hi": "राज्य के नवीकरणीय ऊर्जा या कृषि विभाग से आवेदन करें।", "kn": "ರಾಜ್ಯದ ನವೀಕರಿಸಬಹುದಾದ ಇಂಧನ ಅಥವಾ ಕೃಷಿ ಇಲಾಖೆಯ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ." }
+  },
+  {
+    "id": "e-nam",
+    "level": "central",
+    "url": "https://enam.gov.in",
+    "name": { "en": "e-NAM National Agriculture Market", "hi": "ई-नाम राष्ट्रीय कृषि बाज़ार", "kn": "ಇ-ನಾಮ್ ರಾಷ್ಟ್ರೀಯ ಕೃಷಿ ಮಾರುಕಟ್ಟೆ" },
+    "description": { "en": "Online trading platform linking APMC mandis.", "hi": "एपीएमसी मंडियों को जोड़ने वाला ऑनलाइन व्यापार मंच।", "kn": "ಎಪಿಎಂಸಿ ಮಾರುಕಟ್ಟೆಗಳನ್ನು ಜೋಡಿಸುವ ಆನ್‌ಲೈನ್ ವ್ಯಾಪಾರ ವೇದಿಕೆ." },
+    "benefit": { "en": "Wider buyer access, online bidding and electronic payment.", "hi": "अधिक खरीदार, ऑनलाइन बोली और इलेक्ट्रॉनिक भुगतान।", "kn": "ಹೆಚ್ಚು ಖರೀದಿದಾರರು, ಆನ್‌ಲೈನ್ ಬಿಡ್ ಮತ್ತು ವಿದ್ಯುನ್ಮಾನ ಪಾವತಿ." },
+    "eligibility": { "en": "Farmers, farmer producer organisations and registered traders.", "hi": "किसान, किसान उत्पादक संगठन और पंजीकृत व्यापारी।", "kn": "ರೈತರು, ರೈತ ಉತ್ಪಾದಕ ಸಂಸ್ಥೆಗಳು ಮತ್ತು ನೋಂದಾಯಿತ ವ್ಯಾಪಾರಿಗಳು." },
+    "howToApply": { "en": "Register on the e-NAM portal or at a participating mandi.", "hi": "ई-नाम पोर्टल या शामिल मंडी में पंजीकरण करें।", "kn": "ಇ-ನಾಮ್ ಪೋರ್ಟಲ್ ಅಥವಾ ಭಾಗವಹಿಸುವ ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ನೋಂದಾಯಿಸಿ." }
+  }
+]

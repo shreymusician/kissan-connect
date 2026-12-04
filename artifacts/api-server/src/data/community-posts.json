@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sample-1",
+    "author": "Sample Farmer A",
+    "location": "Mandya, Karnataka",
+    "category": "crop-disease",
+    "content": "Seeing yellow leaves on my paddy near the field edge. Could this be a nitrogen shortage or a disease? What should I check first?",
+    "likes": 4,
+    "replies": [
+      { "id": "sample-1-r1", "author": "Sample Farmer B", "content": "Check whether the older leaves yellowed first, and look under the leaves for pests. A soil test helps too.", "createdAt": "2026-11-30T09:20:00.000Z" }
+    ],
+    "createdAt": "2026-11-30T07:00:00.000Z"
+  },
+  {
+    "id": "sample-2",
+    "author": "Sample Farmer C",
+    "location": "Nashik, Maharashtra",
+    "category": "market",
+    "content": "Is anyone grading onions before taking them to the mandi? Did it make a difference to the price you got?",
+    "likes": 7,
+    "replies": [],
+    "createdAt": "2026-11-28T12:30:00.000Z"
+  },
+  {
+    "id": "sample-3",
+    "author": "Sample Farmer D",
+    "location": "Ludhiana, Punjab",
+    "category": "weather",
+    "content": "Cold mornings have started. Light irrigation in the evening can help protect the crop when frost is expected.",
+    "likes": 11,
+    "replies": [],
+    "createdAt": "2026-11-27T05:45:00.000Z"
+  },
+  {
+    "id": "sample-4",
+    "author": "Sample Farmer E",
+    "location": "Anand, Gujarat",
+    "category": "livestock",
+    "content": "Reminder to keep cattle sheds dry and keep vaccination records up to date this season.",
+    "likes": 3,
+    "replies": [],
+    "createdAt": "2026-11-25T10:10:00.000Z"
+  }
+]

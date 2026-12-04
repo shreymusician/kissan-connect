@@ -1,0 +1,47 @@
+openapi: 3.1.0
+info:
+  title: KisanConnect API
+  version: 1.0.0
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get: { summary: Health and configured features, responses: { "200": { description: OK } } }
+  /prices:
+    get:
+      summary: APMC mandi prices
+      parameters:
+        - { name: state, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: crop, in: query, schema: { type: string } }
+      responses: { "200": { description: Prices } }
+  /schemes:
+    get: { summary: Government schemes, responses: { "200": { description: Schemes } } }
+  /community/posts:
+    get: { summary: List posts, responses: { "200": { description: Posts } } }
+    post: { summary: Create a post, responses: { "201": { description: Created } } }
+  /community/posts/{id}/like:
+    post:
+      summary: Like a post
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: Post }, "404": { description: Not found } }
+  /community/posts/{id}/replies:
+    post:
+      summary: Reply to a post
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "201": { description: Post }, "404": { description: Not found } }
+  /news:
+    get: { summary: Agriculture news (cached 20 minutes), responses: { "200": { description: News } } }
+  /ai/chat:
+    post:
+      summary: KisanMitra chat (server-sent events)
+      responses: { "200": { description: Event stream }, "503": { description: AI not configured } }
+  /translate:
+    post: { summary: Translate a batch of strings, responses: { "200": { description: Translations } } }
+  /tts:
+    get:
+      summary: Text to speech
+      parameters:
+        - { name: text, in: query, required: true, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string } }
+      responses: { "200": { description: MP3 audio }, "503": { description: AI not configured } }
