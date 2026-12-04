@@ -8,11 +8,14 @@ import type { Store, UserRecord } from "./store";
 
 const COOKIE = "kc_session";
 const MAX_AGE = 30 * 24 * 60 * 60;
+/** How long a login lasts at most when "remember me" is off. */
+const SHORT_AGE = 24 * 60 * 60;
 
 declare global {
   namespace Express {
     interface Request {
       user?: UserRecord;
+      remembered?: boolean;
     }
   }
 }
@@ -35,9 +38,10 @@ export function createAuth(store: Store, dataDir: string) {
   const cookieOptions = (req: Request) => ({ httpOnly: true, sameSite: "lax" as const, secure: req.secure, path: "/" });
 
   return {
-    start(req: Request, res: Response, userId: string) {
-      const token = jwt.sign({ sub: userId }, secret, { expiresIn: MAX_AGE });
-      res.cookie(COOKIE, token, { ...cookieOptions(req), maxAge: MAX_AGE * 1000 });
+    start(req: Request, res: Response, user: UserRecord, remember = true) {
+      const token = jwt.sign({ sub: user.id, v: user.sessionVersion ?? 0 }, secret, { expiresIn: remember ? MAX_AGE : SHORT_AGE });
+      // Without maxAge the browser drops the cookie when it is closed.
+      res.cookie(COOKIE, token, { ...cookieOptions(req), ...(remember && { maxAge: MAX_AGE * 1000 }) });
     },
     end(req: Request, res: Response) {
       res.clearCookie(COOKIE, cookieOptions(req));
@@ -49,15 +53,17 @@ export function createAuth(store: Store, dataDir: string) {
         .map((part) => part.trim())
         .find((part) => part.startsWith(`${COOKIE}=`))
         ?.slice(COOKIE.length + 1);
-      let userId: string | undefined;
+      let session: jwt.JwtPayload | undefined;
       try {
-        if (token) userId = (jwt.verify(token, secret, { algorithms: ["HS256"] }) as jwt.JwtPayload).sub;
+        if (token) session = jwt.verify(token, secret, { algorithms: ["HS256"] }) as jwt.JwtPayload;
       } catch {
-        userId = undefined;
+        session = undefined;
       }
-      const user = userId ? await store.userById(userId) : null;
-      if (!user) return void res.status(401).json({ error: "not_signed_in" });
+      const user = session?.sub ? await store.userById(session.sub) : null;
+      if (!user || (session!.v ?? 0) !== (user.sessionVersion ?? 0)) return void res.status(401).json({ error: "not_signed_in" });
       req.user = user;
+      // A renewed session keeps the "remember me" choice it was started with.
+      req.remembered = session!.exp! - session!.iat! > SHORT_AGE;
       next();
     }) satisfies RequestHandler,
   };

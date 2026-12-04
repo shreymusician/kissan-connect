@@ -1,13 +1,14 @@
 import { usePrices, useUpdateProfile } from "@workspace/api-client-react";
-import { PRICE_CATEGORIES, type PriceCategory, type Trend, type User } from "@workspace/api-zod";
-import { Star } from "lucide-react";
+import { canonicalState, districtKey, PRICE_CATEGORIES, type PriceCategory, type User } from "@workspace/api-zod";
+import { MapPin, Star } from "lucide-react";
 import { useState } from "react";
-import { Chips, Failed, Loading, PageTitle } from "../components/ui";
+import { Chips, Failed, Loading, PageTitle, TrendLabel } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { localName } from "../lib/names";
 
-const TREND: Record<Trend, string> = { rising: "📈", falling: "📉", stable: "➡️" };
 const PAGE = 60;
+/** The most rows the server sends; beyond this, searching or filtering is the way. */
+const MOST = 2000;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export function Prices({ user }: { user: User }) {
@@ -16,40 +17,62 @@ export function Prices({ user }: { user: User }) {
   const [onlyMine, setOnlyMine] = useState(false);
   const follow = (crop: string) =>
     update.mutate({ crops: user.crops.includes(crop) ? user.crops.filter((c) => c !== crop) : [...user.crops, crop].slice(-40) });
-  const [state, setState] = useState("");
+  // A district only means something within its state, so the two are kept together.
+  const [{ state, district }, setPlace] = useState({ state: "", district: "" });
+  const choose = (state: string, district = "") => {
+    setPlace({ state, district });
+    setLimit(PAGE);
+  };
+  const home = { state: canonicalState(user.state) || user.state, district: user.district };
+  const atHome = Boolean(district) && state === home.state && districtKey(district) === districtKey(home.district);
   const [category, setCategory] = useState<PriceCategory | "">("");
   const [search, setSearch] = useState("");
   const [limit, setLimit] = useState(PAGE);
-  const { data, isError, refetch } = usePrices({ state, category });
 
   const needle = search.trim().toLowerCase();
-  const loaded = data?.items ?? [];
-  // Search works with both the English and the local crop name.
-  const matches = loaded.filter(
-    (p) =>
-      (!onlyMine || user.crops.includes(p.crop)) &&
-      (!needle || p.crop.toLowerCase().includes(needle) || localName(p.crop, lang).toLowerCase().includes(needle)),
-  );
-  const shown = matches.slice(0, limit);
+  // Search works with both the English and the local crop name, so the names are matched here.
+  const [known, setKnown] = useState<string[]>([]);
+  const named = needle ? known.filter((c) => c.toLowerCase().includes(needle) || localName(c, lang).toLowerCase().includes(needle)) : null;
+  const only = onlyMine ? (named ? user.crops.filter((c) => named.includes(c)) : user.crops) : named;
+  const { data, isError, refetch } = usePrices({ state, in: district, category, prefer: user.state, district: user.district, only: only?.join("|"), limit: String(limit) });
+  if (data && data.crops.join("|") !== known.join("|")) setKnown(data.crops);
+
+  const shown = data?.items ?? [];
+  const remaining = (data?.total ?? 0) - shown.length;
+  // The chosen district stays listed, under the source's spelling, even on a day without prices.
+  const listed = data?.districts ?? [];
+  const match = district && listed.find((d) => districtKey(d) === districtKey(district));
+  const districts = district && !match ? [district, ...listed] : listed;
+  const toggle = "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border-2 px-3 text-[15px] font-bold transition-colors disabled:cursor-default disabled:opacity-50";
+  const look = (on: boolean) => `${toggle} ${on ? "border-leaf-700 bg-leaf-700 text-white" : "border-leaf-600 bg-leaf-100 text-leaf-900"}`;
 
   return (
     <>
       <PageTitle title={t("prices.title")} note={t("prices.unit")} />
       {data && (
-        <p className={`mb-4 rounded-xl px-4 py-2 text-sm ${data.source === "live" ? "bg-leaf-100" : "bg-sun/20"}`}>
+        <p className={`mb-4 rounded-tag px-4 py-2 text-sm ${data.source === "live" ? "bg-leaf-100" : "bg-sun/20"}`}>
           {t(data.source === "live" ? "prices.live" : "prices.sample")}
         </p>
       )}
-      <div className="mb-3 grid gap-3 sm:grid-cols-2">
+      <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <input className="field" type="search" placeholder={t("prices.searchCrop")} aria-label={t("prices.searchCrop")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className="field" aria-label={t("prices.state")} value={state} onChange={(e) => setState(e.target.value)}>
+        <select className="field" aria-label={t("prices.state")} value={state} onChange={(e) => choose(e.target.value)}>
           <option value="">{t("prices.allStates")}</option>
           {data?.states.map((s) => <option key={s} value={s}>{localName(s, lang)}</option>)}
         </select>
+        <select className="field disabled:opacity-60" aria-label={t("prices.district")} disabled={!state} value={match || district} onChange={(e) => choose(state, e.target.value)}>
+          <option value="">{t(state ? "prices.allDistricts" : "prices.pickState")}</option>
+          {districts.map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
       </div>
-      <button aria-pressed={onlyMine} onClick={() => setOnlyMine(!onlyMine)} className={`chip mb-2 ${onlyMine ? "chip-on" : ""}`}>
-        ⭐ {t("prices.mine")}
-      </button>
+      <div className="mb-3 grid grid-cols-2 gap-3 sm:max-w-md">
+        <button aria-pressed={onlyMine} onClick={() => { setOnlyMine(!onlyMine); setLimit(PAGE); }} className={look(onlyMine)}>
+          <Star aria-hidden className={`size-5 shrink-0 ${onlyMine ? "fill-current" : ""}`} /> {t("prices.mine")}
+        </button>
+        <button aria-pressed={atHome} disabled={!home.state || !home.district} onClick={() => (atHome ? choose("") : choose(home.state, home.district))} className={look(atHome)}>
+          <MapPin aria-hidden className="size-5 shrink-0" /> {t("prices.myDistrict")}
+        </button>
+      </div>
       <Chips
         value={category}
         onChange={setCategory}
@@ -60,24 +83,25 @@ export function Prices({ user }: { user: User }) {
       ) : !data ? (
         <Loading />
       ) : !shown.length ? (
-        <p className="py-8 text-center text-stone-500">{t("prices.none")}</p>
+        <p className="py-8 text-center text-stone-500">{t(district ? "prices.noneDistrict" : "prices.none")}</p>
       ) : (
         <>
         {/* Phones: columns of four, swiped left and right. */}
         <ul className="swipe mt-3 grid grid-flow-col grid-rows-4 auto-cols-[88%] sm:auto-cols-[47%] md:hidden">
           {shown.map((p) => (
-            <li key={p.id} className="flex snap-start items-center gap-2 rounded-2xl bg-white py-2.5 pl-1 pr-4 ring-1 ring-black/5">
+            <li key={p.id} className="flex snap-start items-center gap-2 rounded-panel border border-stone-300/70 bg-white py-2.5 pl-1 pr-4">
               <button onClick={() => follow(p.crop)} aria-pressed={user.crops.includes(p.crop)} aria-label={`${t("prices.follow")}: ${localName(p.crop, lang)}`} className="grid size-11 shrink-0 cursor-pointer place-items-center">
                 <Star className={`size-5 ${user.crops.includes(p.crop) ? "fill-sun text-sun" : "text-stone-300"}`} />
               </button>
               <span className="min-w-0 flex-1">
                 <strong className="block truncate">{localName(p.crop, lang)}</strong>
                 <span className="block truncate text-xs text-stone-500">{p.market}, {localName(p.state, lang)}</span>
-                <span className="block truncate text-xs text-stone-400">{rupees(p.minPrice)} – {rupees(p.maxPrice)}</span>
+                <span className="block truncate font-mono text-xs text-stone-500">{rupees(p.minPrice)} – {rupees(p.maxPrice)}</span>
+                {p.variety && <span className="block truncate text-xs text-stone-500">{p.variety}</span>}
               </span>
               <span className="shrink-0 text-right">
-                <strong className="block text-lg">{rupees(p.modalPrice)}</strong>
-                <span className="text-xs text-stone-500">{p.trend ? `${TREND[p.trend]} ${t(`prices.${p.trend}`)}` : p.date}</span>
+                <strong className="block text-lg tabular-nums">{rupees(p.modalPrice)}</strong>
+                <span className="text-xs text-stone-500">{p.trend ? <TrendLabel trend={p.trend} /> : p.date}</span>
               </span>
             </li>
           ))}
@@ -99,15 +123,16 @@ export function Prices({ user }: { user: User }) {
                       <Star className={`size-4 ${user.crops.includes(p.crop) ? "fill-sun text-sun" : "text-stone-300"}`} />
                     </button>
                     {localName(p.crop, lang)}
+                    {p.variety && <span className="block pl-6 text-xs font-normal text-stone-500">{p.variety}</span>}
                   </td>
                   <td className="px-4 py-3">
                     {p.market}
                     <span className="block text-xs text-stone-500">{localName(p.state, lang)} · {p.date}</span>
                   </td>
-                  <td className="px-4 py-3 font-bold">{rupees(p.modalPrice)}</td>
-                  <td className="px-4 py-3">{rupees(p.minPrice)}</td>
-                  <td className="px-4 py-3">{rupees(p.maxPrice)}</td>
-                  <td className="whitespace-nowrap px-4 py-3">{p.trend ? `${TREND[p.trend]} ${t(`prices.${p.trend}`)}` : "—"}</td>
+                  <td className="px-4 py-3 font-bold tabular-nums">{rupees(p.modalPrice)}</td>
+                  <td className="px-4 py-3 font-mono">{rupees(p.minPrice)}</td>
+                  <td className="px-4 py-3 font-mono">{rupees(p.maxPrice)}</td>
+                  <td className="whitespace-nowrap px-4 py-3">{p.trend ? <TrendLabel trend={p.trend} /> : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -115,10 +140,10 @@ export function Prices({ user }: { user: User }) {
         </div>
         </>
       )}
-      {matches.length > shown.length && (
+      {remaining > 0 && limit < MOST && (
         <div className="mt-4 text-center">
           <button className="btn btn-soft" onClick={() => setLimit(limit + PAGE)}>
-            {t("prices.more")} ({matches.length - shown.length})
+            {t("prices.more")} ({remaining.toLocaleString("en-IN")})
           </button>
         </div>
       )}

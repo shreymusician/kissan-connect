@@ -1,9 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
+  ChangePassword,
   ChatMessage,
   ChatRequest,
   Health,
   Login,
+  NearbyPricesResponse,
   NewPost,
   NewReply,
   NewsItem,
@@ -41,15 +43,42 @@ const post = <T>(path: string, body?: unknown) =>
 export const useHealth = () =>
   useQuery({ queryKey: ["health"], queryFn: () => request<Health>("/api/healthz") });
 
-export const usePrices = (filters: { state?: string; category?: string }) => {
+export interface PriceQuery {
+  state?: string;
+  /** Shows only this district's markets; give "state" with it. */
+  in?: string;
+  category?: string;
+  /** Exact crop names joined by "|"; an empty string matches nothing. */
+  only?: string;
+  /** This state's rows are listed first, and within it those of "district". */
+  prefer?: string;
+  district?: string;
+  limit?: string;
+}
+
+export const usePrices = (query: PriceQuery) => {
   const params = new URLSearchParams(
-    Object.entries(filters).filter((e): e is [string, string] => Boolean(e[1])),
+    Object.entries(query).filter((e): e is [string, string] => e[1] !== undefined && (e[0] === "only" || e[1] !== "")),
   );
   return useQuery({
-    queryKey: ["prices", filters],
+    queryKey: ["prices", query],
+    // Keeps the list on screen while a search or filter loads.
+    placeholderData: keepPreviousData,
     queryFn: () => request<PricesResponse>(`/api/prices?${params}`),
   });
 };
+
+/** The nearest market's price for each crop. Idle while there are no crops. */
+export const useNearbyPrices = (query: { only: string; state: string; district: string; lat?: string; lon?: string }) =>
+  useQuery({
+    queryKey: ["prices", "nearby", query],
+    enabled: Boolean(query.only),
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const params = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1])));
+      return request<NearbyPricesResponse>(`/api/prices/nearby?${params}`);
+    },
+  });
 
 /** Place details for a complete pincode; idle until six digits are in. */
 export const usePincode = (pincode: string) =>
@@ -128,6 +157,9 @@ export function useLogout() {
     },
   });
 }
+
+export const useChangePassword = () =>
+  useMutation({ mutationFn: (body: ChangePassword) => post("/api/auth/password", body) });
 
 export function useUpdateProfile() {
   const client = useQueryClient();

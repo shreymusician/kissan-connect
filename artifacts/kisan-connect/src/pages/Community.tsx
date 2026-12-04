@@ -21,7 +21,10 @@ function NewPostForm() {
 
   return (
     <form onSubmit={submit} className="card mb-5 grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-      <textarea className="field col-span-2" required rows={3} maxLength={2000} placeholder={t("community.content")} aria-label={t("community.content")} value={content} onChange={(e) => setContent(e.target.value)} />
+      <label className="col-span-2 block text-sm font-semibold">
+        {t("community.content")}
+        <textarea className="field mt-1.5 font-normal" required rows={3} maxLength={2000} value={content} onChange={(e) => setContent(e.target.value)} />
+      </label>
       <select className="field min-w-0 sm:w-56" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
         {POST_CATEGORIES.map((c) => <option key={c} value={c}>{t(`community.${c}`)}</option>)}
       </select>
@@ -50,7 +53,7 @@ function PostCard({ post, tr }: { post: Post; tr: (s: string) => string }) {
       <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <strong>{post.author}</strong>
         <span className="text-stone-500">{[post.location, formatDate(post.createdAt, lang)].filter(Boolean).join(" · ")}</span>
-        <span className="ml-auto rounded-full bg-leaf-50 px-2.5 py-0.5 text-xs font-semibold text-leaf-700">{t(`community.${post.category}`)}</span>
+        <span className="ml-auto rounded-tag bg-leaf-50 px-2.5 py-0.5 text-xs font-semibold text-leaf-700">{t(`community.${post.category}`)}</span>
       </div>
       <p className="whitespace-pre-wrap break-words">{tr(post.content)}</p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -73,8 +76,11 @@ function PostCard({ post, tr }: { post: Post; tr: (s: string) => string }) {
               {post.replies.map((r) => (
                 <p key={r.id} className="break-words text-sm"><strong>{r.author}:</strong> {tr(r.content)}</p>
               ))}
-              <form onSubmit={submit} className="grid gap-2 p-0.5 sm:grid-cols-[1fr_auto]">
-                <input className="field" required maxLength={1000} placeholder={t("community.writeReply")} aria-label={t("community.writeReply")} value={content} onChange={(e) => setContent(e.target.value)} />
+              <form onSubmit={submit} className="grid gap-2 p-0.5 sm:grid-cols-[1fr_auto] sm:items-end">
+                <label className="block text-sm font-semibold">
+                  {t("community.writeReply")}
+                  <input className="field mt-1.5 font-normal" required maxLength={1000} value={content} onChange={(e) => setContent(e.target.value)} />
+                </label>
                 <button className="btn" disabled={reply.isPending}>{t("community.reply")}</button>
               </form>
               {reply.isError && <p role="alert" className="text-sm text-red-700">{t("common.error")}</p>}

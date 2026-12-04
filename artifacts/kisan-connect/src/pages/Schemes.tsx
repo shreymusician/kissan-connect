@@ -28,7 +28,7 @@ export function Schemes({ user }: { user: User }) {
           {data.filter(matches).map((s) => (
             <article key={s.id} className="card flex w-[88%] flex-col gap-3 sm:w-[60%] md:w-auto">
               <div>
-                <span className="rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-700">
+                <span className="rounded-tag bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-700">
                   {s.level === "central" ? t("schemes.central") : (s.state ?? t("schemes.state"))}
                 </span>
                 <h2 className="mt-2 text-lg font-bold">{s.name[lang]}</h2>

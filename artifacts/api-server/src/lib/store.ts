@@ -7,6 +7,8 @@ import seed from "../data/community-posts.json";
 
 export interface UserRecord extends User {
   passwordHash: string;
+  /** Raised on each password change; sessions signed with an older number stop working. */
+  sessionVersion?: number;
 }
 
 export interface PostRecord {
@@ -31,7 +33,7 @@ export interface Store {
   createUser(user: UserRecord): Promise<UserRecord | null>;
   userByPhone(phone: string): Promise<UserRecord | null>;
   userById(id: string): Promise<UserRecord | null>;
-  updateUser(id: string, changes: Partial<User>): Promise<UserRecord | null>;
+  updateUser(id: string, changes: Partial<UserRecord>): Promise<UserRecord | null>;
   listPosts(): Promise<PostRecord[]>;
   createPost(post: PostRecord): Promise<PostRecord>;
   toggleLike(postId: string, userId: string): Promise<PostRecord | null>;
@@ -165,6 +167,7 @@ export async function mongoStore(uri: string): Promise<Store> {
         id: { type: String, required: true, unique: true },
         phone: { type: String, required: true, unique: true },
         passwordHash: { type: String, required: true },
+        sessionVersion: { type: Number, default: 0 },
         name: text,
         village: text,
         district: text,

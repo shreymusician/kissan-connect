@@ -1,4 +1,18 @@
+import type { Trend } from "@workspace/api-zod";
+import { MoveRight, TrendingDown, TrendingUp } from "lucide-react";
 import { useI18n } from "../lib/i18n";
+
+const TRENDS = { rising: [TrendingUp, "text-leaf-600"], falling: [TrendingDown, "text-red-600"], stable: [MoveRight, "text-stone-400"] } as const;
+
+export function TrendLabel({ trend }: { trend: Trend }) {
+  const { t } = useI18n();
+  const [Icon, color] = TRENDS[trend];
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Icon aria-hidden className={`size-4 shrink-0 ${color}`} /> {t(`prices.${trend}`)}
+    </span>
+  );
+}
 
 export function PageTitle({ title, note }: { title: string; note?: string }) {
   return (

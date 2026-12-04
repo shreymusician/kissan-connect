@@ -1,11 +1,12 @@
 import { ApiError, useLogin, useSignup } from "@workspace/api-client-react";
 import { dobSchema, farmSizeSchema, loginSchema, phoneSchema, pincodeSchema, signupSchema, type Signup, type User } from "@workspace/api-zod";
 import { motion } from "framer-motion";
-import { ArrowLeft, Eye, EyeOff, Languages, Sprout, Users } from "lucide-react";
+import { ArrowLeft, Languages, Sprout, Users, Wheat } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { Link, useLocation } from "wouter";
 import { DobField, EducationField, FarmFields, GenderField, PlaceFields, type Details } from "../components/DetailsFields";
 import { LanguageMenu, Logo } from "../components/LanguageMenu";
+import { PasswordField } from "../components/PasswordField";
 import { useI18n, type Key } from "../lib/i18n";
 
 const ERRORS: Record<string, Key> = {
@@ -25,34 +26,18 @@ function Input({ label, value, onChange, ...props }: Omit<InputHTMLAttributes<HT
   );
 }
 
-const phoneProps = { type: "tel", inputMode: "numeric", autoComplete: "tel", maxLength: 16, placeholder: "98XXXXXXXX" } as const;
-
-function Password({ value, onChange, fresh }: { value: string; onChange: (v: string) => void; fresh: boolean }) {
-  const { t } = useI18n();
-  const [show, setShow] = useState(false);
-  return (
-    <div>
-      <div className="relative">
-        <Input label={t("auth.password")} value={value} onChange={onChange} type={show ? "text" : "password"} autoComplete={fresh ? "new-password" : "current-password"} maxLength={72} />
-        <button type="button" onClick={() => setShow(!show)} aria-label={t("auth.show")} aria-pressed={show} className="absolute bottom-0.5 right-1 grid size-11 cursor-pointer place-items-center text-stone-500">
-          {show ? <EyeOff className="size-5" /> : <Eye className="size-5" />}
-        </button>
-      </div>
-      {fresh && <p className="mt-1.5 text-xs text-stone-500">{t("auth.passwordHint")}</p>}
-    </div>
-  );
-}
+const phoneProps = { type: "tel", inputMode: "numeric", autoComplete: "tel", maxLength: 16 } as const;
 
 const Alert = ({ text }: { text: Key | null }) => {
   const { t } = useI18n();
-  return text && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{t(text)}</p>;
+  return text && <p role="alert" className="rounded-tag bg-red-50 px-3 py-2 text-sm text-red-700">{t(text)}</p>;
 };
 
 function LoginForm() {
   const { t, setLang } = useI18n();
   const [, navigate] = useLocation();
   const login = useLogin();
-  const [form, setForm] = useState({ phone: "", password: "" });
+  const [form, setForm] = useState({ phone: "", password: "", remember: true });
   const [error, setError] = useState<Key | null>(null);
 
   const submit = (e: FormEvent) => {
@@ -72,7 +57,11 @@ function LoginForm() {
     <form onSubmit={submit} noValidate className="space-y-4">
       <h1 className="font-display text-balance text-3xl font-extrabold text-stone-900">{t("auth.loginTitle")}</h1>
       <Input label={t("auth.phone")} value={form.phone} onChange={(phone) => setForm({ ...form, phone })} {...phoneProps} />
-      <Password value={form.password} onChange={(password) => setForm({ ...form, password })} fresh={false} />
+      <PasswordField value={form.password} onChange={(password) => setForm({ ...form, password })} fresh={false} />
+      <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+        <input type="checkbox" className="size-5 accent-leaf-600" checked={form.remember} onChange={(e) => setForm({ ...form, remember: e.target.checked })} />
+        {t("auth.remember")}
+      </label>
       <Alert text={error} />
       <button className="btn min-h-12 w-full text-base" disabled={login.isPending}>{t(login.isPending ? "common.loading" : "landing.login")}</button>
     </form>
@@ -154,7 +143,7 @@ function SignupForm() {
           ))}
         </div>
         <p className="mt-2 flex justify-between gap-3 text-sm font-semibold text-leaf-700">
-          {t(TITLES[step]!)} <span className="text-stone-400">{step + 1}/{TITLES.length}</span>
+          {t(TITLES[step]!)} <span className="font-mono text-stone-500">{step + 1}/{TITLES.length}</span>
         </p>
       </div>
 
@@ -165,7 +154,7 @@ function SignupForm() {
             <GenderField value={form} set={set} />
             <DobField value={form} set={set} />
             <Input label={t("auth.phone")} value={form.phone} onChange={(phone) => set({ phone })} {...phoneProps} />
-            <Password value={form.password} onChange={(password) => set({ password })} fresh />
+            <PasswordField value={form.password} onChange={(password) => set({ password })} fresh />
           </>
         )}
         {step === 1 && (
@@ -201,18 +190,18 @@ export function Auth({ mode }: { mode: "login" | "signup" }) {
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-leaf-900 via-leaf-700 to-leaf-500 p-12 text-white lg:sticky lg:top-0 lg:flex lg:h-svh">
         <Link href="/"><Logo light /></Link>
         <div>
-          <motion.img src="/logo.png" alt="KisanConnect" width={224} height={224} animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4 }} className="mb-8 size-56 drop-shadow-2xl" />
+          <motion.img src="/logo.png" alt="KisanConnect" width={224} height={224} animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 4 }} className="mb-8 size-56" />
           <h2 className="font-display text-4xl font-extrabold leading-tight">{t("landing.heroTitle")}</h2>
           <ul className="mt-8 space-y-4">
             {([[Languages, "landing.b1Text"], [Sprout, "landing.b2Text"], [Users, "landing.b3Text"]] as const).map(([Icon, key]) => (
               <li key={key} className="flex items-center gap-3">
-                <span className="rounded-xl bg-white/15 p-2.5"><Icon className="size-5" /></span>
+                <Icon className="size-6 shrink-0 text-sun" />
                 {t(key)}
               </li>
             ))}
           </ul>
         </div>
-        <span aria-hidden className="absolute -bottom-8 right-4 text-[9rem] opacity-20">🌾🌾</span>
+        <Wheat aria-hidden strokeWidth={1} className="absolute -bottom-8 right-4 size-56 opacity-15" />
       </aside>
 
       <main className="flex min-w-0 flex-col overflow-x-clip p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-[calc(env(safe-area-inset-top)+1rem)] sm:p-6">
@@ -220,11 +209,11 @@ export function Auth({ mode }: { mode: "login" | "signup" }) {
           <Link href="/" className="lg:invisible"><Logo /></Link>
           <LanguageMenu />
         </div>
-        <motion.div key={mode} initial={{ opacity: 0, x: isSignup ? 28 : -28 }} animate={{ opacity: 1, x: 0 }} className={`card m-auto my-6 w-full space-y-4 sm:my-auto sm:p-7 ${isSignup ? "max-w-md" : "max-w-sm"}`}>
-          {/* Log in and sign up sit side by side. */}
-          <nav className="grid grid-cols-2 rounded-full bg-black/[0.05] p-1">
-            {(["login", "signup"] as const).map((m) => (
-              <Link key={m} href={`/${m}`} replace aria-current={mode === m ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-full px-2 text-center text-sm font-semibold ${mode === m ? "bg-white shadow" : "text-stone-500"}`}>
+        <motion.div key={mode} initial={{ opacity: 0, x: isSignup ? -28 : 28 }} animate={{ opacity: 1, x: 0 }} className={`card m-auto my-6 w-full space-y-4 sm:my-auto sm:p-7 ${isSignup ? "max-w-md" : "max-w-sm"}`}>
+          {/* Sign up sits on the left, log in on the right. */}
+          <nav className="grid grid-cols-2 rounded-control bg-black/[0.06] p-1">
+            {(["signup", "login"] as const).map((m) => (
+              <Link key={m} href={`/${m}`} replace aria-current={mode === m ? "page" : undefined} className={`flex min-h-10 items-center justify-center rounded-tag px-2 text-center text-sm font-semibold ${mode === m ? "border border-black/10 bg-white" : "text-stone-600"}`}>
                 {t(m === "login" ? "landing.login" : "landing.signup")}
               </Link>
             ))}

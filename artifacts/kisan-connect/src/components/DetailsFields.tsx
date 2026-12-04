@@ -1,6 +1,6 @@
 import { usePincode } from "@workspace/api-client-react";
 import { AGE_LIMITS, cropsFor, EDUCATION, GENDERS, type Education, type Gender } from "@workspace/api-zod";
-import { LoaderCircle, MapPin } from "lucide-react";
+import { CalendarDays, Check, LoaderCircle, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n";
 import { CROPS, localName, STATES } from "../lib/names";
@@ -22,14 +22,16 @@ export interface Details {
 type Patch = (changes: Partial<Details>) => void;
 type Props = { value: Details; set: Patch };
 
-function Choice<T extends string | boolean>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T | "" | null; onChange: (v: T) => void }) {
+/** A set of buttons to pick one from: side by side, or stacked as a list. */
+function Choice<T extends string | boolean>({ label, options, value, onChange, list = false }: { label: string; options: { value: T; label: string }[]; value: T | "" | null; onChange: (v: T) => void; list?: boolean }) {
   return (
     <fieldset>
       <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className={`flex gap-2 ${list ? "flex-col" : "flex-wrap"}`}>
         {options.map((o) => (
-          <button type="button" key={String(o.value)} aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={`chip min-h-11 flex-1 ${value === o.value ? "chip-on" : "bg-black/[0.045]"}`}>
+          <button type="button" key={String(o.value)} aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={`chip min-h-11 ${list ? "flex items-center justify-between gap-3 text-left" : "flex-1"} ${value === o.value ? "chip-on" : ""}`}>
             {o.label}
+            {list && <Check aria-hidden className={`size-5 shrink-0 ${value === o.value ? "" : "invisible"}`} />}
           </button>
         ))}
       </div>
@@ -39,7 +41,7 @@ function Choice<T extends string | boolean>({ label, options, value, onChange }:
 
 export function GenderField({ value, set }: Props) {
   const { t } = useI18n();
-  return <Choice label={t("details.gender")} value={value.gender} onChange={(gender) => set({ gender })} options={GENDERS.map((g) => ({ value: g, label: t(`details.${g}`) }))} />;
+  return <Choice list label={t("details.gender")} value={value.gender} onChange={(gender) => set({ gender })} options={GENDERS.map((g) => ({ value: g, label: t(`details.${g}`) }))} />;
 }
 
 const yearsAgo = (years: number) => {
@@ -53,14 +55,23 @@ export function DobField({ value, set }: Props) {
   return (
     <label className="block text-sm font-semibold">
       {t("details.dob")}
-      <input type="date" className="field mt-1.5 appearance-none font-normal" autoComplete="bday" min={yearsAgo(AGE_LIMITS.max)} max={yearsAgo(AGE_LIMITS.min)} value={value.dob} onChange={(e) => set({ dob: e.target.value })} />
+      <span className="relative mt-1.5 block">
+        <input type="date" className={`field appearance-none font-normal ${value.dob ? "" : "pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-0 pointer-coarse:[&::-webkit-datetime-edit]:opacity-0"}`} autoComplete="bday" min={yearsAgo(AGE_LIMITS.max)} max={yearsAgo(AGE_LIMITS.min)} value={value.dob} onChange={(e) => set({ dob: e.target.value })} />
+        {/* Phones leave an empty date box completely blank, so say what it is for. */}
+        {!value.dob && (
+          <span aria-hidden className="pointer-events-none absolute inset-0 hidden items-center justify-between gap-2 px-4 font-normal text-stone-400 pointer-coarse:flex">
+            {t("details.dobHint")}
+            <CalendarDays className="size-5 shrink-0 text-leaf-600" />
+          </span>
+        )}
+      </span>
     </label>
   );
 }
 
 export function EducationField({ value, set }: Props) {
   const { t } = useI18n();
-  return <Choice label={t("details.education")} value={value.education} onChange={(education) => set({ education })} options={EDUCATION.map((e) => ({ value: e, label: t(`details.${e}`) }))} />;
+  return <Choice list label={t("details.education")} value={value.education} onChange={(education) => set({ education })} options={EDUCATION.map((e) => ({ value: e, label: t(`details.${e}`) }))} />;
 }
 
 /** Pincode first; city and state fill themselves in and can still be corrected. */
@@ -89,7 +100,6 @@ export function PlaceFields({ value, set }: Props) {
             inputMode="numeric"
             autoComplete="postal-code"
             maxLength={6}
-            placeholder="560001"
             value={value.pincode}
             onChange={(e) => {
               const pincode = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -146,17 +156,21 @@ export function FarmFields({ value, set }: Props) {
         <>
           <label className="block text-sm font-semibold">
             {t("details.farmSize")}
-            <input type="number" className="field mt-1.5 font-normal" inputMode="decimal" min="0.01" max="10000" step="any" placeholder="2.5" value={value.farmSize} onChange={(e) => set({ farmSize: e.target.value })} />
+            <input type="number" className="field mt-1.5 font-normal" inputMode="decimal" min="0.01" max="10000" step="any" value={value.farmSize} onChange={(e) => set({ farmSize: e.target.value })} />
           </label>
           <fieldset>
             <legend className="text-sm font-semibold">{t("details.crops")}</legend>
             <p className="mb-2 mt-0.5 text-xs text-stone-500">
               {t("details.cropsHint")}
-              {where && ` 📍 ${where}`}
+              {where && (
+                <span className="ml-2 inline-flex items-center gap-1 align-bottom font-semibold">
+                  <MapPin aria-hidden className="size-3.5 text-leaf-600" /> {where}
+                </span>
+              )}
             </p>
             <div className="flex flex-wrap gap-2">
               {shown.map((crop) => (
-                <button type="button" key={crop} aria-pressed={value.crops.includes(crop)} onClick={() => toggle(crop)} className={`chip ${value.crops.includes(crop) ? "chip-on" : "bg-black/[0.045]"}`}>
+                <button type="button" key={crop} aria-pressed={value.crops.includes(crop)} onClick={() => toggle(crop)} className={`chip ${value.crops.includes(crop) ? "chip-on" : ""}`}>
                   {localName(crop, lang)}
                 </button>
               ))}

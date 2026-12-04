@@ -1,8 +1,10 @@
 import { useUpdateProfile } from "@workspace/api-client-react";
-import { dobSchema, farmSizeSchema, pincodeSchema, type ProfileUpdate, type User } from "@workspace/api-zod";
+import { dobSchema, farmSizeSchema, GENDERS, pincodeSchema, type ProfileUpdate, type User } from "@workspace/api-zod";
+import { MapPin, UserRound, Wheat } from "lucide-react";
 import { useCallback, useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
 import { DobField, EducationField, FarmFields, GenderField, PlaceFields, type Details } from "../components/DetailsFields";
+import { ChangePassword } from "../components/ChangePassword";
 import { PageTitle } from "../components/ui";
 import { useI18n, type Key } from "../lib/i18n";
 
@@ -15,7 +17,7 @@ export function Profile({ user }: { user: User }) {
   const [form, setForm] = useState<ProfileState>({
     name: user.name,
     village: user.village,
-    gender: user.gender,
+    gender: GENDERS.find((g) => g === user.gender) ?? "",
     dob: user.dob,
     pincode: user.pincode,
     district: user.district,
@@ -65,30 +67,33 @@ export function Profile({ user }: { user: User }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="mx-auto max-w-5xl">
-      <PageTitle title={t("profile.title")} note={`+91 ${user.phone}`} />
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <section className="card space-y-4">
-          <h2 className="font-display text-lg font-bold">🧑‍🌾 {t("signup.you")}</h2>
-          {input("name", "auth.name")}
-          <GenderField value={form} set={set} />
-          <DobField value={form} set={set} />
-        </section>
-        <section className="card space-y-4">
-          <h2 className="font-display text-lg font-bold">📍 {t("signup.place")}</h2>
-          <PlaceFields value={form} set={set} />
-          {input("village", "profile.village")}
-          <EducationField value={form} set={set} />
-        </section>
-        <section className="card space-y-4">
-          <h2 className="font-display text-lg font-bold">🌾 {t("signup.farm")}</h2>
-          <FarmFields value={form} set={set} />
-        </section>
-      </div>
-      {(problem || update.isError) && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{t(problem ?? "common.error")}</p>}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] mt-4 lg:static">
-        <button className="btn w-full text-base shadow-lg sm:w-auto sm:px-10 lg:shadow-none" disabled={update.isPending}>{t("profile.save")}</button>
-      </div>
-    </form>
+    <div className="mx-auto max-w-5xl">
+      <form onSubmit={submit} noValidate>
+        <PageTitle title={t("profile.title")} note={`+91 ${user.phone}`} />
+        <div className="grid items-start gap-4 lg:grid-cols-3">
+          <section className="card space-y-4">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold"><UserRound aria-hidden className="size-5 text-leaf-600" /> {t("signup.you")}</h2>
+            {input("name", "auth.name")}
+            <GenderField value={form} set={set} />
+            <DobField value={form} set={set} />
+          </section>
+          <section className="card space-y-4">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold"><MapPin aria-hidden className="size-5 text-leaf-600" /> {t("signup.place")}</h2>
+            <PlaceFields value={form} set={set} />
+            {input("village", "profile.village")}
+            <EducationField value={form} set={set} />
+          </section>
+          <section className="card space-y-4">
+            <h2 className="font-display flex items-center gap-2 text-lg font-bold"><Wheat aria-hidden className="size-5 text-leaf-600" /> {t("signup.farm")}</h2>
+            <FarmFields value={form} set={set} />
+          </section>
+        </div>
+        {(problem || update.isError) && <p role="alert" className="mt-3 rounded-tag bg-red-50 px-3 py-2 text-sm text-red-700">{t(problem ?? "common.error")}</p>}
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.6rem)] mt-4 lg:static">
+          <button className="btn w-full text-base shadow-float sm:w-auto sm:px-10 lg:shadow-none" disabled={update.isPending}>{t("profile.save")}</button>
+        </div>
+      </form>
+      <ChangePassword phone={user.phone} />
+    </div>
   );
 }

@@ -88,12 +88,12 @@ function Chat({ saved }: { saved: Message[] }) {
           <button className="btn btn-soft shrink-0 px-3.5" onClick={reset} aria-label={t("ai.clear")}><Trash2 className="size-4" /> <span className="max-sm:hidden">{t("ai.clear")}</span></button>
         )}
       </div>
-      {offline && <p className="mb-3 rounded-xl bg-sun/20 px-4 py-3 text-sm">{t("ai.notConfigured")}</p>}
+      {offline && <p className="mb-3 rounded-tag bg-sun/20 px-4 py-3 text-sm">{t("ai.notConfigured")}</p>}
 
       <div className="space-y-3 pb-4" aria-live="polite">
         <p className="card w-fit max-w-[85%] py-3">{t("ai.intro")}</p>
         {messages.map((m, i) => (
-          <div key={i} className={`w-fit max-w-[85%] rounded-2xl px-4 py-3 ${m.role === "user" ? "ml-auto bg-leaf-600 text-white" : "card"}`}>
+          <div key={i} className={`w-fit max-w-[85%] rounded-control px-4 py-3 ${m.role === "user" ? "ml-auto bg-leaf-600 text-white" : "card"}`}>
             <p className="whitespace-pre-wrap break-words">{m.content}</p>
             {m.role === "assistant" && canSpeak(lang) && !(busy && i === messages.length - 1) && (
               <button className="mt-2 flex cursor-pointer items-center gap-1 text-xs font-semibold text-leaf-700" onClick={() => speak(m.content).catch(() => setError("common.error"))}>
@@ -106,7 +106,7 @@ function Chat({ saved }: { saved: Message[] }) {
         <div ref={bottom} />
       </div>
 
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.4rem)] -mx-1 rounded-[1.75rem] bg-soil/95 px-1 pb-2 pt-2 backdrop-blur lg:bottom-0 lg:pb-4">
+      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.4rem)] -mx-1 bg-soil/95 px-1 pb-2 pt-2 backdrop-blur lg:bottom-0 lg:pb-4">
         {error && <p role="alert" className="mb-2 text-sm text-red-700">{t(error)}</p>}
         {!busy && !offline && (
           <div className="no-bar mb-2 flex gap-2 overflow-x-auto">
@@ -119,7 +119,7 @@ function Chat({ saved }: { saved: Message[] }) {
               <Mic className="size-5" />
             </button>
           )}
-          <input className="field min-w-0 rounded-full bg-white ring-1 ring-black/5" maxLength={4000} value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("ai.placeholder")} aria-label={t("ai.placeholder")} />
+          <input className="field min-w-0" maxLength={4000} value={input} onChange={(e) => setInput(e.target.value)} placeholder={t("ai.placeholder")} aria-label={t("ai.placeholder")} />
           {busy ? (
             <button type="button" className="btn size-12 shrink-0 px-0" onClick={() => { abort.current?.abort(); setBusy(false); }} aria-label={t("ai.stop")}>
               <Square className="size-5" />

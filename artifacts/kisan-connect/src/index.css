@@ -22,8 +22,22 @@
 }
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
+  /* Three typefaces, one job each. All come from Google Fonts. */
+  /* Reading: body text, buttons and form fields. */
+  --font-sans: "Atkinson Hyperlegible Next", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans", system-ui, sans-serif;
+  /* Headings: one family drawn for all three scripts. */
+  --font-display: "Anek Latin", "Anek Devanagari", "Anek Kannada", "Noto Sans", system-ui, sans-serif;
+  /* Figures: prices, temperatures and counters. */
+  --font-mono: "Atkinson Hyperlegible Mono", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans", ui-monospace, monospace;
+  /* Corners say what a thing is:
+     tag: small labels. panel: flat content. control: anything tapped.
+     sheet: bars and drawers that slide over the page. Circles only for dots and avatars. */
+  --radius-tag: 0.1875rem;
+  --radius-panel: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-sheet: 1.25rem;
+  /* One shadow, only for things that really float: menus, drawers and floating bars. */
+  --shadow-float: 0 4px 16px -6px rgb(0 0 0 / 0.3);
   --color-leaf-50: #eef6ea;
   --color-leaf-100: #dcedd2;
   --color-leaf-500: #4f9a36;
@@ -45,24 +59,19 @@ body {
   overscroll-behavior-x: none;
 }
 
-/* Tight headline spacing suits Latin letters only, never Devanagari or Kannada. */
-:lang(en) .font-display {
-  letter-spacing: -0.022em;
-}
-
 /* In the components layer so that utility classes can override these. */
 @layer components {
   /* Frosted material for bars, menus and floating controls. */
   .glass {
-    @apply border border-white/60 bg-white/75 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)] backdrop-blur-2xl backdrop-saturate-150;
+    @apply border border-black/10 bg-white/85 shadow-float backdrop-blur-2xl backdrop-saturate-150;
   }
 
   .card {
-    @apply rounded-[1.4rem] bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_28px_-18px_rgb(0_0_0/0.22)] ring-1 ring-black/[0.04];
+    @apply rounded-panel border border-stone-300/70 bg-white p-5;
   }
 
   .btn {
-    @apply inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 rounded-full bg-leaf-600 px-5 py-2 text-sm font-semibold text-white transition duration-150 hover:bg-leaf-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex min-h-11 cursor-pointer select-none items-center justify-center gap-2 rounded-control bg-leaf-600 px-5 py-2 text-sm font-semibold text-white transition duration-150 hover:bg-leaf-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45;
   }
 
   .btn-soft {
@@ -75,19 +84,15 @@ body {
 
   /* 16px text stops iPhones zooming in when a field is tapped. */
   .field {
-    @apply min-h-12 w-full rounded-2xl border border-transparent bg-black/[0.05] px-4 py-2.5 text-base outline-none transition focus:border-leaf-500 focus:bg-white focus:ring-4 focus:ring-leaf-500/15;
-  }
-
-  .card .field {
-    @apply bg-black/[0.045];
+    @apply min-h-12 w-full rounded-control border border-stone-300 bg-white px-4 py-2.5 text-base outline-none transition focus:border-leaf-500 focus:ring-4 focus:ring-leaf-500/15;
   }
 
   .chip {
-    @apply min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium ring-1 ring-black/[0.07] transition active:scale-95;
+    @apply min-h-10 shrink-0 cursor-pointer whitespace-nowrap rounded-control border border-stone-300 bg-white px-4 py-2 text-sm font-medium transition active:scale-95;
   }
 
   .chip-on {
-    @apply bg-leaf-600 text-white ring-leaf-600;
+    @apply border-leaf-600 bg-leaf-600 text-white;
   }
 
   /* A row that is swiped left and right, running to the screen edges. */

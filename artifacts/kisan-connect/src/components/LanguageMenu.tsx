@@ -14,7 +14,7 @@ export function LanguageMenu() {
         <Globe className="size-4" /> <span className="max-[359px]:hidden">{LANGUAGE_LABELS[lang]}</span>
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className="glass z-[60] min-w-48 rounded-2xl bg-white/90 p-1.5">
+        <Menu.Content align="end" sideOffset={6} className="glass z-[60] min-w-48 rounded-control bg-white/90 p-1.5">
           {LANGUAGES.map((code) => (
             <Menu.Item
               key={code}
@@ -23,7 +23,7 @@ export function LanguageMenu() {
                 // Remember the choice on the account too.
                 if (me.data) update.mutate({ language: code });
               }}
-              className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-xl px-3 text-[15px] outline-none data-[highlighted]:bg-leaf-600/10"
+              className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-tag px-3 text-[15px] outline-none data-[highlighted]:bg-leaf-600/10"
             >
               {LANGUAGE_LABELS[code]}
               {code === lang && <Check className="size-4 text-leaf-600" />}

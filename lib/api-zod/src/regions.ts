@@ -90,6 +90,7 @@ const simple = (text: string) =>
 
 const SPELLINGS: Record<string, string> = {
   chattisgarh: "Chhattisgarh",
+  keralam: "Kerala",
   orissa: "Odisha",
   pondicherry: "Puducherry",
   uttaranchal: "Uttarakhand",
@@ -100,6 +101,32 @@ const SPELLINGS: Record<string, string> = {
   "dadra and nagar haveli": "Dadra and Nagar Haveli and Daman and Diu",
   "daman and diu": "Dadra and Nagar Haveli and Daman and Diu",
 };
+
+/** Karnataka districts that sources spell differently: the first of each group stands for all. */
+const DISTRICT_SPELLINGS = [
+  "bagalkot|bagalkote",
+  "belagavi|belgaum",
+  "ballari|bellary",
+  "bengaluru|bangalore|bengaluru urban|bangalore urban",
+  "bengaluru rural|bangalore rural",
+  "bengaluru south|ramanagara|ramanagar|ramanagaram",
+  "chamarajanagar|chamarajnagar|chamrajnagar",
+  "chikkaballapur|chikkaballapura|chikballapur|chik ballapur",
+  "chikkamagaluru|chikmagalur|chickmagalur|chikkamagalur",
+  "dakshina kannada|south kanara",
+  "davangere|davanagere",
+  "kalaburagi|gulbarga",
+  "kodagu|coorg",
+  "mysuru|mysore",
+  "shivamogga|shimoga",
+  "tumakuru|tumkur",
+  "uttara kannada|karwar|north kanara",
+  "vijayapura|bijapur",
+  "yadgir|yadgiri",
+].map(split);
+
+/** The same text for every spelling of a district, for comparing two sources. */
+export const districtKey = (name: string) => DISTRICT_SPELLINGS.find((group) => group.includes(simple(name)))?.[0] ?? simple(name);
 
 /** Matches a state name however it is written; "" when it is not recognised. */
 export const canonicalState = (name: string) =>

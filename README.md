@@ -1,4 +1,4 @@
-# 🌾 KisanConnect
+# KisanConnect
 
 **A farming companion for Indian farmers, built on the MERN stack (MongoDB, Express, React, Node)**
 
@@ -87,6 +87,20 @@ pnpm typecheck
 ```powershell
 pnpm test
 ```
+
+## Location on a phone
+
+The weather uses the device's precise location. Browsers only share it with `https://` pages and with `localhost`, so on another device a plain `http://192.168.x.x` address gets the forecast for the profile's district instead.
+
+To test on a phone, put a certificate in `.data/cert` (this folder is not committed), then start the secure dev server:
+
+```bash
+mkdir -p .data/cert
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout .data/cert/key.pem -out .data/cert/cert.pem -subj "/CN=KisanConnect dev" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:<this computer's IP>"
+pnpm dev:https
+```
+
+Open `https://<this computer's IP>:5173` on the phone. The certificate is self-signed, so the browser warns once. A hosted site needs a normal HTTPS certificate.
 
 ## Host it yourself
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
+import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -19,15 +20,21 @@ const mongoUri = process.env.MONGODB_TEST_URI;
 let base = "";
 let dir = "";
 let shutdown = async () => {};
+let startServer: () => Promise<{ server: Server; base: string }>;
 
 before(async () => {
   const { createApp } = await import("../src/app");
   const { fileStore, mongoStore } = await import("../src/lib/store");
   dir = await mkdtemp(path.join(os.tmpdir(), "kisan-test-"));
   const store = mongoUri ? await mongoStore(mongoUri) : await fileStore(dir);
-  const server = createApp(store, dir).listen(0);
-  await new Promise((resolve) => server.once("listening", resolve));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+  startServer = async () => {
+    const server = createApp(store, dir).listen(0);
+    await new Promise((resolve) => server.once("listening", resolve));
+    return { server, base: `http://127.0.0.1:${(server.address() as AddressInfo).port}/api` };
+  };
+  const main = await startServer();
+  const server = main.server;
+  base = main.base;
   shutdown = async () => {
     server.close();
     if (mongoUri) {
@@ -83,6 +90,62 @@ test("public data", async () => {
       for (const lang of ["en", "hi", "kn"]) assert.ok(s[field][lang], `${s.id}.${field}.${lang}`);
 });
 
+test("price filters", async () => {
+  const get = async (query: string): Promise<any> => (await call("GET", `/prices?${query}`)).json();
+  const wheat = await get("only=Wheat&prefer=Madhya%20Pradesh&limit=1");
+  assert.deepEqual([wheat.total, wheat.items.length, wheat.items[0].state], [2, 1, "Madhya Pradesh"]);
+  assert.ok(wheat.crops.includes("Ragi"));
+  assert.equal((await get("only=")).total, 0);
+  // Sample rows carry no district, so choosing one leaves nothing.
+  assert.deepEqual([(await get("state=Karnataka&in=Mandya")).total, wheat.districts], [0, []]);
+});
+
+test("feed records are matched to the app's names", async () => {
+  const { toPrice } = await import("../src/routes/prices");
+  const row = toPrice({ state: "Keralam", market: "M", commodity: "Red gram/Arhar/Tur(whole)", variety: "Local", min_price: "1", max_price: "3", modal_price: "2", arrival_date: "04/12/2026" }, 0);
+  assert.deepEqual([row.crop, row.state, row.category, row.variety, row.modalPrice], ["Tur (Arhar)", "Kerala", "pulses", "Local", 2]);
+  assert.deepEqual([toPrice({ commodity: "Onion", variety: "Onion" }, 1).variety, toPrice({ commodity: "Lentil(Masur)(Whole)" }, 2).category], ["", "pulses"]);
+});
+
+test("the farmer's own district comes first", async () => {
+  const { nearestFirst, toPrice } = await import("../src/routes/prices");
+  const rows = [
+    ["Punjab", "Mandya", "a"],
+    ["Karnataka", "Dharwad", "b"],
+    ["Karnataka", "Chikkamagaluru", "c"],
+    ["Karnataka", "Mandya", "d"],
+  ].map(([state, district, market], i) => toPrice({ state, district, market, commodity: "Ragi" }, i));
+  const order = (state: string, district: string) => nearestFirst(rows, state, district).map((p) => p.market).join("");
+  assert.equal(order("Karnataka", "Mandya"), "dbca");
+  // Postal and market spellings of a district count as the same place.
+  assert.equal(order("Karnataka", "Chickmagalur"), "cbda");
+  assert.equal(order("Karnataka", ""), "bcda");
+});
+
+test("each crop is priced at the nearest mandi", async () => {
+  const { nearestMarkets, toPrice } = await import("../src/routes/prices");
+  const rows = [
+    ["Karnataka", "Bengaluru", "Binny Mill (FF&V) Bengaluru APMC", "Ragi"],
+    ["Karnataka", "Chikkamagaluru", "Kadur APMC", "Ragi"],
+    ["Karnataka", "Shivamogga", "APMC THIRTHAHALLI", "Arecanut"],
+    ["Kerala", "Wayanad", "Pulpally Market", "Coffee"],
+    ["Punjab", "Patiala", "Patiala APMC", "Apple"],
+  ].map(([state, district, market, commodity], i) => toPrice({ state, district, market, commodity, modal_price: 1 }, i));
+  const crops = ["Ragi", "Arecanut", "Coffee", "Apple", "Tea"];
+  const nearest = (...from: Parameters<typeof nearestMarkets> extends [any, any, ...infer R] ? R : never) =>
+    nearestMarkets(rows, crops, ...from).map((n) => n.price?.market ?? null);
+  // From Chikkamagaluru town, whatever the profile says; a mandi far out of reach is not offered.
+  assert.deepEqual(nearest("Karnataka", "Mandya", [13.32, 75.77]), ["Kadur APMC", "APMC THIRTHAHALLI", "Pulpally Market", null, null]);
+  // Without a position the district stands in for it, in whichever spelling.
+  assert.equal(nearest("Karnataka", "Bangalore", null)[0], "Binny Mill (FF&V) Bengaluru APMC");
+  assert.ok(nearestMarkets(rows, ["Ragi"], "Karnataka", "Chickmagalur", null)[0]!.km! < 50);
+  // Somewhere the list does not cover: the profile's state decides, with no distance.
+  assert.deepEqual(nearestMarkets(rows, ["Apple"], "Punjab", "Patiala", [30.34, 76.39]).map((n) => [n.price?.state, n.km]), [["Punjab", null]]);
+
+  const sample: any = await (await call("GET", "/prices/nearby?only=Ragi%7CTea&state=Karnataka&district=Mandya&lat=12.52&lon=76.9")).json();
+  assert.deepEqual(sample.items.map((n: any) => [n.crop, n.price?.market ?? null]), [["Ragi", "Tumakuru"], ["Tea", null]]);
+});
+
 test("private routes need a session", async () => {
   for (const [method, url] of [["GET", "/auth/me"], ["GET", "/community/posts"], ["GET", "/ai/history"], ["POST", "/ai/chat"], ["POST", "/translate"], ["GET", "/tts?text=hi"]])
     assert.equal((await call(method!, url!, method === "POST" ? {} : undefined)).status, 401, url);
@@ -101,7 +164,12 @@ test("sign up, log in and update the profile", async () => {
   assert.equal((await call("POST", "/auth/signup", farmer("9876500001"))).status, 409);
   assert.equal((await call("POST", "/auth/signup", farmer("12345"))).status, 400);
   assert.equal((await call("POST", "/auth/login", { phone: "9876500001", password: "wrong-pass" })).status, 401);
-  assert.equal((await call("POST", "/auth/login", { phone: "9876500001", password: "test-pass-123" })).status, 200);
+  const login = await call("POST", "/auth/login", { phone: "9876500001", password: "test-pass-123" });
+  assert.equal(login.status, 200);
+  assert.match(login.headers.get("set-cookie")!, /Max-Age=2592000/);
+  // Without "remember me" the cookie has no lifetime, so it goes when the browser closes.
+  const brief = await call("POST", "/auth/login", { phone: "9876500001", password: "test-pass-123", remember: false });
+  assert.doesNotMatch(brief.headers.get("set-cookie")!, /Max-Age|Expires/);
 
   const cookie = header.split(";")[0]!;
   const updated: any = await (await call("PATCH", "/auth/me", { district: "Mandya", crops: ["Tomato"], phone: "9999999999" }, cookie)).json();
@@ -183,4 +251,37 @@ test("crop categories", async () => {
   assert.equal(categorise("Green Chilli"), "vegetables");
   assert.equal(categorise("Dry Chillies"), "spices");
   assert.equal(categorise("Wheat"), "grains");
+});
+
+test("changing the password ends other sessions", async () => {
+  const shared = base;
+  // A server of its own, so these sign-ins do not use up the other tests' rate limit.
+  const own = await startServer();
+  base = own.base;
+  const here = await signUp("9876500020");
+  const elsewhere = (await call("POST", "/auth/login", { phone: "9876500020", password: "test-pass-123" })).headers.get("set-cookie")!.split(";")[0]!;
+  const change = (body: unknown, cookie?: string) => call("POST", "/auth/password", body, cookie);
+  const good = { currentPassword: "test-pass-123", newPassword: "test-pass-456" };
+
+  assert.equal((await change(good)).status, 401);
+  assert.equal((await change({ ...good, newPassword: "short" }, here)).status, 400);
+  const wrong = await change({ ...good, currentPassword: "not-it-at-all" }, here);
+  assert.deepEqual([wrong.status, ((await wrong.json()) as any).error], [400, "wrong_password"]);
+
+  const done = await change(good, here);
+  assert.equal(done.status, 200);
+  const renewed = done.headers.get("set-cookie")!;
+  assert.match(renewed, /Max-Age=2592000/);
+  assert.equal((await call("GET", "/auth/me", undefined, here)).status, 401);
+  assert.equal((await call("GET", "/auth/me", undefined, elsewhere)).status, 401);
+  const me: any = await (await call("GET", "/auth/me", undefined, renewed.split(";")[0])).json();
+  assert.deepEqual([me.phone, me.passwordHash, me.sessionVersion], ["9876500020", undefined, undefined]);
+
+  assert.equal((await call("POST", "/auth/login", { phone: "9876500020", password: "test-pass-123" })).status, 401);
+  const brief = await call("POST", "/auth/login", { phone: "9876500020", password: "test-pass-456", remember: false });
+  assert.equal(brief.status, 200);
+  const again = await change({ currentPassword: "test-pass-456", newPassword: "test-pass-789" }, brief.headers.get("set-cookie")!.split(";")[0]);
+  assert.doesNotMatch(again.headers.get("set-cookie")!, /Max-Age|Expires/);
+  own.server.close();
+  base = shared;
 });

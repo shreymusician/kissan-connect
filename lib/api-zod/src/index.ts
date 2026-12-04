@@ -13,8 +13,12 @@ export type Trend = "rising" | "falling" | "stable";
 export interface Price {
   id: string;
   crop: string;
+  /** "" or absent when the source gives nothing beyond the crop */
+  variety?: string;
   category: PriceCategory;
   state: string;
+  /** Absent for sample data */
+  district?: string;
   market: string;
   /** Rupees per quintal */
   minPrice: number;
@@ -28,7 +32,27 @@ export interface Price {
 export interface PricesResponse {
   source: "live" | "sample";
   states: string[];
+  /** Districts with prices in the chosen state; empty until one is chosen. */
+  districts: string[];
+  /** Every crop on sale under the state and category filters. */
+  crops: string[];
+  /** How many rows matched; items may hold only the first of them. */
+  total: number;
   items: Price[];
+}
+
+export interface NearbyPrice {
+  crop: string;
+  /** null when no market within reach reported the crop */
+  price: Price | null;
+  /** Straight-line distance to the market's town, when it can be told */
+  km: number | null;
+}
+
+export interface NearbyPricesResponse {
+  source: "live" | "sample";
+  /** One entry for each crop asked for, in the order asked */
+  items: NearbyPrice[];
 }
 
 export type LocalizedText = { en: string; hi: string; kn: string };
@@ -83,7 +107,7 @@ export const phoneSchema = z
   .transform((v) => v.replace(/[\s-]/g, "").replace(/^(\+91|0)(?=\d{10}$)/, ""))
   .pipe(z.string().regex(/^[6-9]\d{9}$/));
 
-export const GENDERS = ["male", "female", "other"] as const;
+export const GENDERS = ["male", "female"] as const;
 export type Gender = (typeof GENDERS)[number];
 export const EDUCATION = ["schooling", "preuniversity", "degree"] as const;
 export type Education = (typeof EDUCATION)[number];
@@ -142,8 +166,19 @@ export const signupSchema = z
   .transform((v) => (v.hasFarm ? v : { ...v, farmSize: null, crops: [] }));
 export type Signup = z.input<typeof signupSchema>;
 
-export const loginSchema = z.object({ phone: phoneSchema, password: z.string().min(1).max(72) });
+export const loginSchema = z.object({
+  phone: phoneSchema,
+  password: z.string().min(1).max(72),
+  /** false signs the visitor out when the browser is closed. */
+  remember: z.boolean().default(true),
+});
 export type Login = z.input<typeof loginSchema>;
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(72),
+  newPassword: z.string().min(8).max(72),
+});
+export type ChangePassword = z.input<typeof changePasswordSchema>;
 
 export const profileSchema = z
   .object({
