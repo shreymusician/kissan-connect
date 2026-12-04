@@ -1,7 +1,10 @@
 import { usePrices, useUpdateProfile } from "@workspace/api-client-react";
 import { canonicalState, districtKey, PRICE_CATEGORIES, type PriceCategory, type User } from "@workspace/api-zod";
-import { MapPin, Star } from "lucide-react";
+import { LocateFixed, MapPin, Star } from "lucide-react";
 import { useState } from "react";
+import { NearestPrices } from "../components/NearestPrices";
+import { PricesMap } from "../components/PricesMap";
+import { Select } from "../components/Select";
 import { Chips, Failed, Loading, PageTitle, TrendLabel } from "../components/ui";
 import { useI18n } from "../lib/i18n";
 import { localName } from "../lib/names";
@@ -15,12 +18,15 @@ export function Prices({ user }: { user: User }) {
   const { t, lang } = useI18n();
   const update = useUpdateProfile();
   const [onlyMine, setOnlyMine] = useState(false);
+  // "Nearest" is a view of its own, so the other buttons and the place filters switch it off.
+  const [nearest, setNearest] = useState(false);
   const follow = (crop: string) =>
     update.mutate({ crops: user.crops.includes(crop) ? user.crops.filter((c) => c !== crop) : [...user.crops, crop].slice(-40) });
   // A district only means something within its state, so the two are kept together.
   const [{ state, district }, setPlace] = useState({ state: "", district: "" });
   const choose = (state: string, district = "") => {
     setPlace({ state, district });
+    setNearest(false);
     setLimit(PAGE);
   };
   const home = { state: canonicalState(user.state) || user.state, district: user.district };
@@ -43,7 +49,7 @@ export function Prices({ user }: { user: User }) {
   const listed = data?.districts ?? [];
   const match = district && listed.find((d) => districtKey(d) === districtKey(district));
   const districts = district && !match ? [district, ...listed] : listed;
-  const toggle = "flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control border-2 px-3 text-[15px] font-bold transition-colors disabled:cursor-default disabled:opacity-50";
+  const toggle = "flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-control border-2 px-1 py-2 text-center text-[13px] font-bold leading-tight transition-colors disabled:cursor-default disabled:opacity-50 sm:min-h-12 sm:flex-row sm:gap-2 sm:text-[15px]";
   const look = (on: boolean) => `${toggle} ${on ? "border-leaf-700 bg-leaf-700 text-white" : "border-leaf-600 bg-leaf-100 text-leaf-900"}`;
 
   return (
@@ -54,23 +60,32 @@ export function Prices({ user }: { user: User }) {
           {t(data.source === "live" ? "prices.live" : "prices.sample")}
         </p>
       )}
+      <PricesMap user={user} state={state} district={district} category={category} only={only ?? undefined} nearest={nearest} />
       <div className="mb-3 grid gap-3 sm:grid-cols-3">
         <input className="field" type="search" placeholder={t("prices.searchCrop")} aria-label={t("prices.searchCrop")} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className="field" aria-label={t("prices.state")} value={state} onChange={(e) => choose(e.target.value)}>
-          <option value="">{t("prices.allStates")}</option>
-          {data?.states.map((s) => <option key={s} value={s}>{localName(s, lang)}</option>)}
-        </select>
-        <select className="field disabled:opacity-60" aria-label={t("prices.district")} disabled={!state} value={match || district} onChange={(e) => choose(state, e.target.value)}>
-          <option value="">{t(state ? "prices.allDistricts" : "prices.pickState")}</option>
-          {districts.map((d) => <option key={d} value={d}>{d}</option>)}
-        </select>
+        <Select
+          label={t("prices.state")}
+          value={state}
+          onChange={(s) => choose(s)}
+          options={[{ value: "", label: t("prices.allStates") }, ...(data?.states ?? []).map((s) => ({ value: s, label: localName(s, lang) }))]}
+        />
+        <Select
+          label={t("prices.district")}
+          disabled={!state}
+          value={match || district}
+          onChange={(d) => choose(state, d)}
+          options={[{ value: "", label: t(state ? "prices.allDistricts" : "prices.pickState") }, ...districts.map((d) => ({ value: d, label: d }))]}
+        />
       </div>
-      <div className="mb-3 grid grid-cols-2 gap-3 sm:max-w-md">
-        <button aria-pressed={onlyMine} onClick={() => { setOnlyMine(!onlyMine); setLimit(PAGE); }} className={look(onlyMine)}>
+      <div className="mb-3 grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3">
+        <button aria-pressed={onlyMine} onClick={() => { setOnlyMine(!onlyMine); setNearest(false); setLimit(PAGE); }} className={look(onlyMine)}>
           <Star aria-hidden className={`size-5 shrink-0 ${onlyMine ? "fill-current" : ""}`} /> {t("prices.mine")}
         </button>
         <button aria-pressed={atHome} disabled={!home.state || !home.district} onClick={() => (atHome ? choose("") : choose(home.state, home.district))} className={look(atHome)}>
           <MapPin aria-hidden className="size-5 shrink-0" /> {t("prices.myDistrict")}
+        </button>
+        <button aria-pressed={nearest} onClick={() => { if (!nearest) { choose(""); setOnlyMine(false); } setNearest(!nearest); }} className={look(nearest)}>
+          <LocateFixed aria-hidden className="size-5 shrink-0" /> {t("prices.nearest")}
         </button>
       </div>
       <Chips
@@ -78,7 +93,9 @@ export function Prices({ user }: { user: User }) {
         onChange={setCategory}
         options={[{ value: "" as const, label: t("common.all") }, ...PRICE_CATEGORIES.map((c) => ({ value: c, label: t(`category.${c}`) }))]}
       />
-      {isError ? (
+      {nearest ? (
+        <NearestPrices user={user} matches={(item) => (!named || named.includes(item.crop)) && (!category || item.price?.category === category)} />
+      ) : isError ? (
         <Failed retry={() => refetch()} />
       ) : !data ? (
         <Loading />
@@ -140,7 +157,7 @@ export function Prices({ user }: { user: User }) {
         </div>
         </>
       )}
-      {remaining > 0 && limit < MOST && (
+      {!nearest && remaining > 0 && limit < MOST && (
         <div className="mt-4 text-center">
           <button className="btn btn-soft" onClick={() => setLimit(limit + PAGE)}>
             {t("prices.more")} ({remaining.toLocaleString("en-IN")})

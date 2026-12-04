@@ -10,6 +10,7 @@ import type {
   NewReply,
   NewsItem,
   PincodeInfo,
+  PriceMapResponse,
   Post,
   PricesResponse,
   ProfileUpdate,
@@ -67,6 +68,18 @@ export const usePrices = (query: PriceQuery) => {
     queryFn: () => request<PricesResponse>(`/api/prices?${params}`),
   });
 };
+
+/** The price list's filters drawn as places. "mine" lists those crops first. */
+export const usePriceMap = (query: { state?: string; in?: string; category?: string; only?: string; mine?: string }, enabled = true) =>
+  useQuery({
+    queryKey: ["prices", "map", query],
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const params = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => e[1] !== undefined && (e[0] === "only" || e[1] !== "")));
+      return request<PriceMapResponse>(`/api/prices/map?${params}`);
+    },
+  });
 
 /** The nearest market's price for each crop. Idle while there are no crops. */
 export const useNearbyPrices = (query: { only: string; state: string; district: string; lat?: string; lon?: string }) =>

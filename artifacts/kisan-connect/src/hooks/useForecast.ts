@@ -83,10 +83,10 @@ async function fetchForecast({ lat, lon }: Place): Promise<Forecast> {
 }
 
 /**
- * The device's position, asked for as soon as the weather is shown.
+ * The device's position, asked for as soon as something on screen needs it.
  * Browsers only allow this on https:// pages and on localhost.
  */
-function useDevicePosition() {
+export function useDevicePosition() {
   const [place, setPlace] = useState<Place | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [attempt, setAttempt] = useState(0);

@@ -52,7 +52,7 @@ export function Chips<T extends string>({
   return (
     <div className="swipe gap-2">
       {options.map((o) => (
-        <button key={o.value} aria-pressed={value === o.value} className={`chip ${value === o.value ? "chip-on" : ""}`} onClick={() => onChange(o.value)}>
+        <button key={o.value} aria-pressed={value === o.value} className={`chip ${value === o.value ? "chip-on" : ""}`} onClick={() => onChange(value === o.value ? "" : o.value)}>
           {o.label}
         </button>
       ))}

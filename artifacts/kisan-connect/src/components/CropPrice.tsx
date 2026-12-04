@@ -5,7 +5,7 @@ import { localName } from "../lib/names";
 import { TrendLabel } from "./ui";
 
 /** Some mandi names arrive in capitals. */
-const tidy = (name: string) => name.replace(/\b(?!APMC\b)[A-Z]{4,}\b/g, (word) => word[0] + word.slice(1).toLowerCase());
+export const tidy = (name: string) => name.replace(/\b(?!APMC\b)[A-Z]{4,}\b/g, (word) => word[0] + word.slice(1).toLowerCase());
 
 /** One followed crop at the nearest mandi that sold it. */
 export function CropPrice({ item, homeState }: { item: NearbyPrice; homeState: string }) {
@@ -20,7 +20,7 @@ export function CropPrice({ item, homeState }: { item: NearbyPrice; homeState: s
             {tidy(price.market)}
             {price.state !== homeState && `, ${localName(price.state, lang)}`}
           </span>
-          <span className="mt-3 text-2xl font-bold tabular-nums text-leaf-900">₹{price.modalPrice.toLocaleString("en-IN")}</span>
+          <span className="mt-3 text-[clamp(1.2rem,6.4vw,1.5rem)] font-bold tabular-nums text-leaf-900">₹{price.modalPrice.toLocaleString("en-IN")}</span>
           {km !== null && (
             <span className="mt-2 flex items-start gap-1 text-xs font-semibold text-leaf-700">
               <MapPin aria-hidden className="mt-px size-3.5 shrink-0" /> {km < 5 ? t("dash.veryNear") : t("dash.kmAway").replace("{km}", String(km))}

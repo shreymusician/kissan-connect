@@ -1,9 +1,11 @@
 import { usePincode } from "@workspace/api-client-react";
-import { AGE_LIMITS, cropsFor, EDUCATION, GENDERS, type Education, type Gender } from "@workspace/api-zod";
-import { CalendarDays, Check, LoaderCircle, MapPin } from "lucide-react";
+import { AGE_LIMITS, cropsFor, dobSchema, EDUCATION, GENDERS, type Education, type Gender } from "@workspace/api-zod";
+import { Check, LoaderCircle, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n";
 import { CROPS, localName, STATES } from "../lib/names";
+import { DatePicker } from "./DatePicker";
+import { Select } from "./Select";
 
 /** The details collected at sign-up and edited on the profile page. */
 export interface Details {
@@ -44,28 +46,24 @@ export function GenderField({ value, set }: Props) {
   return <Choice list label={t("details.gender")} value={value.gender} onChange={(gender) => set({ gender })} options={GENDERS.map((g) => ({ value: g, label: t(`details.${g}`) }))} />;
 }
 
-const yearsAgo = (years: number) => {
-  const date = new Date();
-  date.setFullYear(date.getFullYear() - years);
-  return date.toISOString().slice(0, 10);
-};
-
 export function DobField({ value, set }: Props) {
   const { t } = useI18n();
+  const now = new Date().getFullYear();
   return (
-    <label className="block text-sm font-semibold">
+    <div className="text-sm font-semibold">
       {t("details.dob")}
-      <span className="relative mt-1.5 block">
-        <input type="date" className={`field appearance-none font-normal ${value.dob ? "" : "pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-0 pointer-coarse:[&::-webkit-datetime-edit]:opacity-0"}`} autoComplete="bday" min={yearsAgo(AGE_LIMITS.max)} max={yearsAgo(AGE_LIMITS.min)} value={value.dob} onChange={(e) => set({ dob: e.target.value })} />
-        {/* Phones leave an empty date box completely blank, so say what it is for. */}
-        {!value.dob && (
-          <span aria-hidden className="pointer-events-none absolute inset-0 hidden items-center justify-between gap-2 px-4 font-normal text-stone-400 pointer-coarse:flex">
-            {t("details.dobHint")}
-            <CalendarDays className="size-5 shrink-0 text-leaf-600" />
-          </span>
-        )}
-      </span>
-    </label>
+      <DatePicker
+        label={t("details.dob")}
+        placeholder={t("details.dobHint")}
+        className="mt-1.5"
+        value={value.dob}
+        onChange={(dob) => set({ dob })}
+        years={[now - AGE_LIMITS.max, now - AGE_LIMITS.min]}
+        startYear={now - 35}
+        // The same rule the form is checked against.
+        allowed={(date) => dobSchema.safeParse(date).success}
+      />
+    </div>
   );
 }
 
@@ -125,13 +123,16 @@ export function PlaceFields({ value, set }: Props) {
             {t("details.city")}
             <input className="field mt-1.5 font-normal" maxLength={60} autoComplete="address-level2" value={value.district} onChange={(e) => set({ district: e.target.value })} />
           </label>
-          <label className="block min-w-0 text-sm font-semibold">
+          <div className="min-w-0 text-sm font-semibold">
             {t("profile.state")}
-            <select className="field mt-1.5 font-normal" value={value.state} onChange={(e) => set({ state: e.target.value })}>
-              <option value="">—</option>
-              {STATES.map((s) => <option key={s} value={s}>{localName(s, lang)}</option>)}
-            </select>
-          </label>
+            <Select
+              label={t("profile.state")}
+              className="mt-1.5"
+              value={value.state}
+              onChange={(state) => set({ state })}
+              options={[{ value: "", label: "—" }, ...STATES.map((s) => ({ value: s as string, label: localName(s, lang) }))]}
+            />
+          </div>
         </div>
       )}
     </div>

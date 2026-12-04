@@ -1,14 +1,16 @@
 import { useNearbyPrices, useNews, useSchemes } from "@workspace/api-client-react";
-import type { User } from "@workspace/api-zod";
+import type { NearbyPrice, User } from "@workspace/api-zod";
 import { Bot, ExternalLink, UserRound, Wheat } from "lucide-react";
 import { Link } from "wouter";
-import { CropPrice } from "../components/CropPrice";
+import { MyCropsMap } from "../components/MyCropsMap";
 import { NewsCard } from "../components/NewsCard";
 import { WeatherCard } from "../components/WeatherCard";
 import { farmTips, useForecast } from "../hooks/useForecast";
 import { useTranslate } from "../hooks/useTranslate";
 import { useI18n } from "../lib/i18n";
 import { localName } from "../lib/names";
+
+const NONE: NearbyPrice[] = [];
 
 export function Dashboard({ user }: { user: User }) {
   const { t, lang } = useI18n();
@@ -18,7 +20,7 @@ export function Dashboard({ user }: { user: User }) {
   const schemes = useSchemes();
   const news = useNews();
 
-  const mine = prices.data?.items ?? [];
+  const mine = prices.data?.items ?? NONE;
   const saved = schemes.data?.filter((s) => user.savedSchemes.includes(s.id)) ?? [];
   const latest = news.data?.slice(0, 3) ?? [];
   const tr = useTranslate(latest.flatMap((n) => [n.title, n.summary]));
@@ -46,9 +48,7 @@ export function Dashboard({ user }: { user: User }) {
         </div>
         {prices.data?.source === "sample" && mine.length > 0 && <p className="mb-3 rounded-tag bg-sun/20 px-4 py-2 text-xs">{t("prices.sample")}</p>}
         {mine.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {mine.map((item) => <CropPrice key={item.crop} item={item} homeState={user.state} />)}
-          </ul>
+          <MyCropsMap items={mine} from={prices.data?.from ?? null} device={weather.place ? [weather.place.lat, weather.place.lon] : null} />
         ) : (
           <p className="card text-sm text-stone-500">{t(!user.crops.length ? "dash.noCrops" : prices.isError ? "common.error" : "common.loading")}</p>
         )}

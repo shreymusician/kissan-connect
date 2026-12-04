@@ -141,7 +141,8 @@ function StorySlide({ active, children }: { active: boolean; children: ReactNode
 function FullSlide({ className, children, footer }: { className: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <section className={`relative h-full w-full shrink-0 snap-center snap-always overflow-hidden ${className}`}>
-      <div data-scroll className="no-bar flex h-full flex-col overflow-y-auto px-5 pb-28 pt-24 sm:px-12 side:pb-20 side:pt-20 short:pb-16 short:pt-[4.6rem]">
+      {/* Words fade away as they scroll towards the bars, so none show around their edges. */}
+      <div data-scroll className="no-bar relative z-10 flex h-full flex-col overflow-y-auto px-5 pb-28 pt-24 [mask-image:linear-gradient(to_bottom,transparent_0.5rem,black_4.5rem,black_calc(100%-4rem),transparent_calc(100%-0.5rem))] sm:px-12 side:pb-20 side:pt-20 short:pb-16 short:pt-[4.6rem]">
         <div className="relative z-10 m-auto w-full max-w-6xl">{children}</div>
       </div>
       {footer}
@@ -198,7 +199,8 @@ export function Landing() {
         <div aria-hidden className="pointer-events-none absolute inset-0 shadow-[inset_0_0_120px_rgba(20,25,10,0.32)]" />
       </div>
 
-      <div ref={track} className="no-bar absolute inset-0 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
+      {/* "isolate" keeps the layers inside the slides from climbing over the top bar and the page buttons. */}
+      <div ref={track} className="no-bar absolute inset-0 isolate flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
         <StorySlide active={index === 0}>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.25 }}>
             <h1 className="font-display text-balance text-[1.65rem] font-extrabold leading-[1.2] text-field sm:text-5xl side:text-[clamp(1.75rem,4.2vw,4.25rem)] side:text-white tight:text-[1.35rem] short:text-[1.45rem]">{t("landing.heroTitle")}</h1>
@@ -239,12 +241,7 @@ export function Landing() {
 
         <FullSlide
           className="bg-gradient-to-b from-[#2b3768] via-[#a85a6a] to-[#ffa95c] text-white"
-          footer={
-            <>
-              <WheatLine />
-              <p className="absolute inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+4.8rem)] z-10 max-w-xl rounded-tag bg-field/85 px-4 py-2 text-xs text-white side:bottom-3 side:right-64">{t("landing.footer")}</p>
-            </>
-          }
+          footer={<WheatLine />}
         >
           <span aria-hidden className="absolute -right-16 top-full -z-10 size-48 -translate-y-1/3 rounded-full bg-[#ffd98a]/80 blur-[2px] md:right-24" />
           <div className="grid items-end gap-8 pb-16 md:grid-cols-[3fr_2fr] side:grid-cols-[3fr_2fr] side:pb-6">

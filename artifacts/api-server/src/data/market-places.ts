@@ -46,6 +46,19 @@ const PLACES: Record<string, string> = {
   Goa: `north goa 15.50 73.83; south goa 15.27 73.96`,
 };
 
+// APPROXIMATE middles of the states, for the map of the whole country.
+const STATES = `Andaman and Nicobar Islands 11.7 92.7; Andhra Pradesh 15.9 79.7; Arunachal Pradesh 28.2 94.7; Assam 26.2 92.9; Bihar 25.9 85.6; Chandigarh 30.73 76.78; Chhattisgarh 21.3 81.9; Dadra and Nagar Haveli and Daman and Diu 20.3 73.0; Delhi 28.65 77.15; Goa 15.35 74.05; Gujarat 22.7 71.6; Haryana 29.1 76.3; Himachal Pradesh 31.8 77.3; Jammu and Kashmir 33.5 75.2; Jharkhand 23.6 85.3; Karnataka 14.8 75.9; Kerala 10.4 76.4; Ladakh 34.2 77.6; Lakshadweep 10.6 72.6; Madhya Pradesh 23.5 78.3; Maharashtra 19.4 76.1; Manipur 24.7 93.9; Meghalaya 25.5 91.3; Mizoram 23.3 92.8; Nagaland 26.1 94.5; Odisha 20.5 84.4; Puducherry 11.93 79.8; Punjab 30.9 75.4; Rajasthan 26.6 73.8; Sikkim 27.5 88.5; Tamil Nadu 11.0 78.4; Telangana 17.9 79.1; Tripura 23.7 91.7; Uttar Pradesh 27.0 80.5; Uttarakhand 30.1 79.2; West Bengal 23.4 87.9`;
+
+const CENTRES = new Map(
+  STATES.split(";").map((entry): [string, Point] => {
+    const words = entry.trim().split(/\s+/);
+    const [lat, lon] = words.splice(-2).map(Number) as [number, number];
+    return [words.join(" ").toLowerCase(), [lat, lon]];
+  }),
+);
+
+export const stateCentre = (state: string): Point | null => CENTRES.get(canonicalState(state).toLowerCase() || state.toLowerCase()) ?? null;
+
 const TABLE = new Map(
   Object.entries(PLACES).map(([state, list]) => [
     state,

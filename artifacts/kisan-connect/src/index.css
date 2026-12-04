@@ -105,6 +105,54 @@ body {
   }
 }
 
+/* The crop map: a dot on each mandi town, with its label placed beside it. */
+.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+/* Big enough for a thumb. */
+.leaflet-container .leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+}
+
+.kc-dot {
+  @apply absolute -left-2 -top-2 size-4 rounded-full border-2 border-white bg-leaf-700 shadow-float;
+}
+
+.kc-line {
+  @apply absolute left-0 top-0 h-0.5 origin-left bg-leaf-900/70;
+}
+
+.kc-dot-you {
+  @apply bg-sky-600 ring-4 ring-sky-600/30;
+}
+
+.kc-label {
+  @apply absolute left-0 top-0 flex w-max max-w-40 flex-col rounded-tag border border-stone-300 bg-white px-2 py-1 text-xs leading-4 text-stone-900 shadow-float;
+}
+
+.kc-label-you {
+  @apply border-sky-700 bg-sky-700 font-bold text-white;
+}
+
+.kc-crop {
+  @apply flex justify-between gap-2;
+}
+
+.kc-money {
+  @apply tabular-nums text-leaf-700;
+}
+
+.kc-town {
+  @apply truncate text-[11px] text-stone-500;
+}
+
+.kc-details p {
+  margin: 0.5rem 0 0;
+}
+
 .swipe,
 .no-bar {
   scrollbar-width: none;

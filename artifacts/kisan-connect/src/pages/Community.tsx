@@ -3,6 +3,7 @@ import { POST_CATEGORIES, type Post, type PostCategory } from "@workspace/api-zo
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, MessageCircle, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Select } from "../components/Select";
 import { Chips, Failed, Loading, PageTitle } from "../components/ui";
 import { useTranslate } from "../hooks/useTranslate";
 import { formatDate, useI18n } from "../lib/i18n";
@@ -25,9 +26,13 @@ function NewPostForm() {
         {t("community.content")}
         <textarea className="field mt-1.5 font-normal" required rows={3} maxLength={2000} value={content} onChange={(e) => setContent(e.target.value)} />
       </label>
-      <select className="field min-w-0 sm:w-56" value={category} onChange={(e) => setCategory(e.target.value as PostCategory)}>
-        {POST_CATEGORIES.map((c) => <option key={c} value={c}>{t(`community.${c}`)}</option>)}
-      </select>
+      <Select
+        label={t("community.category")}
+        className="min-w-0 sm:w-56"
+        value={category}
+        onChange={setCategory}
+        options={POST_CATEGORIES.map((c) => ({ value: c, label: t(`community.${c}`) }))}
+      />
       <button className="btn min-h-12 px-6" disabled={create.isPending}>{t("community.post")}</button>
       {create.isError && <p role="alert" className="col-span-2 text-sm text-red-700">{t("common.error")}</p>}
     </form>

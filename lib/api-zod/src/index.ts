@@ -47,12 +47,40 @@ export interface NearbyPrice {
   price: Price | null;
   /** Straight-line distance to the market's town, when it can be told */
   km: number | null;
+  /** Approximate [latitude, longitude] of the market's town, when it is known */
+  at: [number, number] | null;
 }
 
 export interface NearbyPricesResponse {
   source: "live" | "sample";
   /** One entry for each crop asked for, in the order asked */
   items: NearbyPrice[];
+  /** Where distances were measured from; null when that could not be placed */
+  from: [number, number] | null;
+}
+
+/** One spot on the map: a whole state, or a town with its mandis. */
+export interface PriceSpot {
+  /** Approximate [latitude, longitude] */
+  at: [number, number];
+  state: string;
+  /** The market's name; the district's when several share the spot; "" for a whole state */
+  place: string;
+  /** How many markets the spot stands for */
+  markets: number;
+  /** Lowest and highest usual price of each crop there; only the first few crops */
+  rows: { crop: string; low: number; high: number }[];
+  /** Crops there beyond those listed */
+  more: number;
+}
+
+export interface PriceMapResponse {
+  source: "live" | "sample";
+  /** "state" until a state is chosen, then "market" */
+  level: "state" | "market";
+  spots: PriceSpot[];
+  /** Matching markets whose position is not known */
+  unplaced: number;
 }
 
 export type LocalizedText = { en: string; hi: string; kn: string };

@@ -136,6 +136,8 @@ test("each crop is priced at the nearest mandi", async () => {
     nearestMarkets(rows, crops, ...from).map((n) => n.price?.market ?? null);
   // From Chikkamagaluru town, whatever the profile says; a mandi far out of reach is not offered.
   assert.deepEqual(nearest("Karnataka", "Mandya", [13.32, 75.77]), ["Kadur APMC", "APMC THIRTHAHALLI", "Pulpally Market", null, null]);
+  // The market's town comes along, for drawing it on a map.
+  assert.deepEqual(nearestMarkets(rows, ["Ragi", "Tea"], "Karnataka", "Mandya", [13.32, 75.77]).map((n) => n.at), [[13.55, 76.01], null]);
   // Without a position the district stands in for it, in whichever spelling.
   assert.equal(nearest("Karnataka", "Bangalore", null)[0], "Binny Mill (FF&V) Bengaluru APMC");
   assert.ok(nearestMarkets(rows, ["Ragi"], "Karnataka", "Chickmagalur", null)[0]!.km! < 50);
@@ -144,6 +146,32 @@ test("each crop is priced at the nearest mandi", async () => {
 
   const sample: any = await (await call("GET", "/prices/nearby?only=Ragi%7CTea&state=Karnataka&district=Mandya&lat=12.52&lon=76.9")).json();
   assert.deepEqual(sample.items.map((n: any) => [n.crop, n.price?.market ?? null]), [["Ragi", "Tumakuru"], ["Tea", null]]);
+});
+
+test("the map's spots follow the filters", async () => {
+  const { priceSpots, toPrice } = await import("../src/routes/prices");
+  const rows = [
+    ["Karnataka", "Chikkamagaluru", "Kadur APMC", "Ragi", 30],
+    ["Karnataka", "Chikkamagaluru", "Kadur APMC", "Onion", 20],
+    ["Karnataka", "Bengaluru", "Binny Mill (FF&V) Bengaluru APMC", "Onion", 40],
+    ["Punjab", "Patiala", "Patiala APMC", "Onion", 10],
+    ["Punjab", "Nowhere", "Nowhere APMC", "Onion", 15],
+  ].map(([state, district, market, commodity, modal_price], i) => toPrice({ state, district, market, commodity, modal_price }, i));
+  const find = (state: string, district: string): [number, number] | null => (district === "Patiala" ? [30.34, 76.39] : null);
+  // The whole country: one spot a state, the farmer's own crops listed first.
+  const country = priceSpots(rows, "state", ["Ragi"], find);
+  assert.deepEqual(country.spots.map((s) => [s.state, s.place, s.markets, s.rows.map((r) => [r.crop, r.low, r.high])]), [
+    ["Karnataka", "", 2, [["Ragi", 30, 30], ["Onion", 20, 40]]],
+    ["Punjab", "", 2, [["Onion", 10, 15]]],
+  ]);
+  // Within states: one spot a town; what cannot be placed is counted.
+  const towns = priceSpots(rows, "market", [], find);
+  assert.deepEqual([towns.spots.map((s) => s.place).sort(), towns.unplaced], [["Binny Mill (FF&V) Bengaluru APMC", "Kadur APMC", "Patiala APMC"], 1]);
+
+  const sample: any = await (await call("GET", "/prices/map?only=Wheat")).json();
+  assert.equal(sample.level, "state");
+  assert.ok(sample.spots.length > 0 && sample.spots.every((s: any) => s.rows.every((r: any) => r.crop === "Wheat")));
+  assert.deepEqual((await (await call("GET", "/prices/map?only=")).json() as any).spots, []);
 });
 
 test("private routes need a session", async () => {
