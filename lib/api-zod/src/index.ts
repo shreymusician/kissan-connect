@@ -95,6 +95,8 @@ export interface Scheme {
   benefit: LocalizedText;
   eligibility: LocalizedText;
   howToApply: LocalizedText;
+  /** The one thing worth reading first, and the equal parts it is paid in, if it is */
+  highlight: { figure: LocalizedText; caption: LocalizedText; split?: string[] };
 }
 
 export const POST_CATEGORIES = ["general", "crop-disease", "weather", "market", "livestock"] as const;

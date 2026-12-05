@@ -85,9 +85,11 @@ test("public data", async () => {
   const prices: any = await (await call("GET", "/prices?category=spices&crop=cumin")).json();
   assert.deepEqual(prices.items.map((p: any) => p.crop), ["Cumin"]);
   const schemes: any = await (await call("GET", "/schemes")).json();
-  for (const s of schemes)
+  for (const s of schemes) {
     for (const field of ["name", "description", "benefit", "eligibility", "howToApply"])
       for (const lang of ["en", "hi", "kn"]) assert.ok(s[field][lang], `${s.id}.${field}.${lang}`);
+    for (const lang of ["en", "hi", "kn"]) assert.ok(s.highlight.figure[lang] && s.highlight.caption[lang], `${s.id}.highlight.${lang}`);
+  }
 });
 
 test("price filters", async () => {
