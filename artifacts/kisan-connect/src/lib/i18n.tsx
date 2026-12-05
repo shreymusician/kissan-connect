@@ -40,6 +40,16 @@ export function useI18n() {
   return value;
 }
 
+/** "2 hours ago" or "yesterday" for the last week, and the date for anything older. */
+export const timeAgo = (iso: string, lang: Language) => {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000);
+  if (!(minutes < 7 * 24 * 60)) return formatDate(iso, lang);
+  const say = new Intl.RelativeTimeFormat(`${lang}-IN`, { numeric: "auto" });
+  if (minutes < 60) return say.format(-Math.max(minutes, 0), "minute");
+  if (minutes < 24 * 60) return say.format(-Math.round(minutes / 60), "hour");
+  return say.format(-Math.round(minutes / (24 * 60)), "day");
+};
+
 export const formatDate = (iso: string, lang: Language) => {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) || date.getTime() === 0

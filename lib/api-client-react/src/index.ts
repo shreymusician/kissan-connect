@@ -106,10 +106,16 @@ export const usePincode = (pincode: string) =>
 export const useSchemes = () =>
   useQuery({ queryKey: ["schemes"], queryFn: () => request<Scheme[]>("/api/schemes") });
 
-export const useNews = () =>
+/** Farm news for a place: its district's stories, then its state's, then the country's. */
+export const useNews = (place: { district: string; state: string }) =>
   useQuery({
-    queryKey: ["news"],
-    queryFn: () => request<NewsItem[]>("/api/news"),
+    queryKey: ["news", place.district, place.state],
+    // Stories stay on screen while those for a newly found place arrive.
+    placeholderData: keepPreviousData,
+    queryFn: () => {
+      const params = new URLSearchParams(Object.entries(place).filter(([, value]) => value));
+      return request<NewsItem[]>(`/api/news?${params}`);
+    },
     staleTime: 5 * 60_000,
   });
 

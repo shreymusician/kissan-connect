@@ -257,7 +257,13 @@ export interface ChatMessage {
 export const NEWS_CATEGORIES = ["policy", "market", "weather", "technology", "crop", "water"] as const;
 export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
 
+/** How close to the farmer a story is. */
+export type NewsArea = "district" | "state" | "india";
+
 export interface NewsItem {
+  area: NewsArea;
+  /** Address of the article's picture, when its feed gives one */
+  image?: string;
   id: string;
   title: string;
   summary: string;

@@ -1,5 +1,6 @@
 import type { Trend } from "@workspace/api-zod";
 import { MoveRight, TrendingDown, TrendingUp } from "lucide-react";
+import type { ReactNode } from "react";
 import { useI18n } from "../lib/i18n";
 
 const TRENDS = { rising: [TrendingUp, "text-leaf-600"], falling: [TrendingDown, "text-red-600"], stable: [MoveRight, "text-stone-400"] } as const;
@@ -45,7 +46,7 @@ export function Chips<T extends string>({
   value,
   onChange,
 }: {
-  options: { value: T | ""; label: string }[];
+  options: { value: T | ""; label: ReactNode }[];
   value: T | "";
   onChange: (v: T | "") => void;
 }) {

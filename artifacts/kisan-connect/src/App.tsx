@@ -26,9 +26,9 @@ function Member() {
         <Route path="/app"><Dashboard user={user} /></Route>
         <Route path="/app/prices"><Prices user={user} /></Route>
         <Route path="/app/schemes"><Schemes user={user} /></Route>
-        <Route path="/app/community" component={Community} />
+        <Route path="/app/community"><Community user={user} /></Route>
         <Route path="/app/assistant" component={AIAssistant} />
-        <Route path="/app/news" component={AgriNews} />
+        <Route path="/app/news"><AgriNews user={user} /></Route>
         <Route path="/app/profile"><Profile user={user} /></Route>
         <Route component={NotFound} />
       </Switch>

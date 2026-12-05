@@ -128,6 +128,9 @@ const DISTRICT_SPELLINGS = [
 /** The same text for every spelling of a district, for comparing two sources. */
 export const districtKey = (name: string) => DISTRICT_SPELLINGS.find((group) => group.includes(simple(name)))?.[0] ?? simple(name);
 
+/** Every spelling a district is known by, in lower case, the current one first. */
+export const districtSpellings = (name: string) => DISTRICT_SPELLINGS.find((group) => group.includes(simple(name))) ?? [simple(name)];
+
 /** Matches a state name however it is written; "" when it is not recognised. */
 export const canonicalState = (name: string) =>
   STATE_NAMES.find((s) => simple(s) === simple(name)) ?? SPELLINGS[simple(name)] ?? "";

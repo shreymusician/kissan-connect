@@ -315,3 +315,14 @@ test("changing the password ends other sessions", async () => {
   own.server.close();
   base = shared;
 });
+
+test("local news carries its picture and the article's own address", async () => {
+  const { parseFeed } = await import("../src/routes/news");
+  const [item] = parseFeed(
+    `<rss xmlns:News="x"><channel><item><title>Mandya farmers await canal water</title><link>http://www.bing.com/news/apiclick.aspx?url=https%3a%2f%2fexample.com%2fstory&amp;c=1</link><description>Paddy growers</description><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate><News:Source>Example Daily</News:Source><News:Image>http://www.bing.com/th?id=A&amp;pid=News</News:Image></item></channel></rss>`,
+    "Bing",
+    "district",
+  );
+  assert.deepEqual([item!.url, item!.source, item!.area], ["https://example.com/story", "Example Daily", "district"]);
+  assert.equal(item!.image, "https://www.bing.com/th?id=A&pid=News&w=640&h=360&c=14");
+});

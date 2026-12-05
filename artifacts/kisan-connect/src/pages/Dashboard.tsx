@@ -6,6 +6,7 @@ import { MyCropsMap } from "../components/MyCropsMap";
 import { NewsCard } from "../components/NewsCard";
 import { WeatherCard } from "../components/WeatherCard";
 import { farmTips, useForecast } from "../hooks/useForecast";
+import { useNewsPlace } from "../hooks/useNewsPlace";
 import { useTranslate } from "../hooks/useTranslate";
 import { useI18n } from "../lib/i18n";
 import { localName } from "../lib/names";
@@ -18,7 +19,7 @@ export function Dashboard({ user }: { user: User }) {
   // For each followed crop, the nearest mandi to where the farmer is. About a kilometre is exact enough.
   const prices = useNearbyPrices({ only: user.crops.join("|"), state: user.state, district: user.district, lat: weather.place?.lat.toFixed(2), lon: weather.place?.lon.toFixed(2) });
   const schemes = useSchemes();
-  const news = useNews();
+  const news = useNews(useNewsPlace(user, weather.place));
 
   const mine = prices.data?.items ?? NONE;
   const saved = schemes.data?.filter((s) => user.savedSchemes.includes(s.id)) ?? [];
