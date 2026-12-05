@@ -236,8 +236,9 @@ let loading: Promise<Loaded> | null = null;
 function refresh() {
   loading ??= fetchLive()
     .then((items): Loaded => (cache = { until: Date.now() + FRESH_FOR, items, source: "live" }))
-    .catch((err: Error) => {
-      logger.warn({ message: err.message }, "live prices unavailable");
+    .catch((err: Error & { cause?: { code?: string } }) => {
+      // "fetch failed" alone says nothing; the network's own code does. Only the code, as the address carries the key.
+      logger.warn({ message: err.message, code: err.cause?.code }, "live prices unavailable");
       // Yesterday's real prices beat made-up ones.
       const kept = cache?.source === "live" ? cache : { items: samplePrices(), source: "sample" as const };
       return (cache = { ...kept, until: Date.now() + RETRY_AFTER });
