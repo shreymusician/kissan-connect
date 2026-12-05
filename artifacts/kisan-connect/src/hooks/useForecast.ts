@@ -155,7 +155,7 @@ export function useDevicePosition() {
 }
 
 /** Older English spellings the place-name service still returns. */
-const CURRENT_SPELLING: Record<string, string> = {
+export const CURRENT_SPELLING: Record<string, string> = {
   Chikmagalur: "Chikkamagaluru",
   Chickmagalur: "Chikkamagaluru",
   Bangalore: "Bengaluru",

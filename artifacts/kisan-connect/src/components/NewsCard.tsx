@@ -42,7 +42,7 @@ export function NewsCard({ item, tr, shape = "tile" }: { item: NewsItem; tr: (s:
 
   if (shape === "lead") {
     return (
-      <a {...link} className="relative block aspect-[4/3] overflow-hidden rounded-panel transition active:scale-[0.99] sm:aspect-[16/9]">
+      <a {...link} className="relative block aspect-[4/3] overflow-hidden rounded-panel transition active:scale-[0.99] sm:aspect-[16/9] lg:aspect-[21/9]">
         <Picture item={item} first className="absolute inset-0 size-full" />
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
         <span className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 text-white md:p-6">

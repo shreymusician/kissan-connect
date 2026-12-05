@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { canonicalState, type User } from "@workspace/api-zod";
+import { CURRENT_SPELLING } from "./useForecast";
 
 /** Which district a position is in. Null when the place-name service cannot say. */
 async function districtAt(lat: number, lon: number): Promise<{ district: string; state: string } | null> {
@@ -10,7 +11,8 @@ async function districtAt(lat: number, lon: number): Promise<{ district: string;
   const found = (await res.json()) as { city?: string; principalSubdivision?: string; localityInfo?: { administrative?: { name: string }[] } };
   const named = found.localityInfo?.administrative?.find((a) => / district$/i.test(a.name))?.name.replace(/ district$/i, "");
   const state = canonicalState(found.principalSubdivision ?? "");
-  const district = named || found.city || "";
+  const written = named || found.city || "";
+  const district = CURRENT_SPELLING[written] ?? written;
   return state && district ? { district, state } : null;
 }
 
